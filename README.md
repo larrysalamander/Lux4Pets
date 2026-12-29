@@ -22,7 +22,8 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 |---|---|
 | `index.html` | Úvod |
 | `kolekce.html` | Kolekce s filtrem |
-| `cave.html`, `nook.html`, `basket.html` | Výrobky |
+| `cave.html`, `nook.html`, `basket.html` | Plstěné pelíšky |
+| `prepravka.html`, `sedatko.html`, `podlozka.html` | Přepravka, sedátko s pelíškem, pratelná podložka |
 | `kosik.html` | Košík a objednávka |
 | `velikosti-a-pece.html` | Velikosti a péče |
 | `pro-obchody.html` | Velkoobchod |
@@ -33,7 +34,7 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `js/web.js` | Ovládání stránek |
 | `img/` | Obrázky, varianta `-700` je pro mobil |
 
-- **Ceny** měňte v `js/obchod.js`, na stránkách se přepíšou samy.
+- **Ceny** měňte v `js/obchod.js`, na stránkách se přepíšou samy. Ceny přepravky, sedátka a podložky jsou zatím ukázkové.
 - **Texty** měňte přímo v souborech `.html`. Hlavička a patička jsou v každém souboru zvlášť, úpravu je potřeba udělat všude.
 
 ## Než z ukázky bude skutečný obchod
