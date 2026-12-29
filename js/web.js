@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // barva výrobku -> barva plochy, na které je vždy dobře vidět
-const PLOCHA = { bezova: 'malina', hneda: 'ruzova', seda: 'safran', safran: 'svestka' };
+const PLOCHA = { bezova: 'malina', hneda: 'ruzova', seda: 'safran', safran: 'svestka', tortora: 'svestka', ruzova: 'svestka', zelena: 'ruzova', modra: 'safran' };
 const barva = Object.fromEntries(LX.products.map(p => [p.id, p.color]));
 const aktivni = document.body.dataset.vyrobek; // vyplněné jen na stránce výrobku
 const hlavicka = $('#hlavicka'), klid = matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,7 +51,7 @@ function obarvi(id, b, hrat) {
   }
 }
 const zAdresy = new URLSearchParams(location.search).get('barva');
-LX.products.forEach(p => obarvi(p.id, p.id === aktivni && Object.hasOwn(LX.colors, zAdresy ?? '') ? zAdresy : p.color));
+LX.products.forEach(p => obarvi(p.id, p.id === aktivni && p.colors.includes(zAdresy) ? zAdresy : p.color));
 document.addEventListener('change', e => {
   const f = e.target.closest('[data-vz]'); if (!f) return;
   obarvi(f.dataset.vz, e.target.value, true);
@@ -77,7 +77,7 @@ const doKosiku = () => LX.cart.ulozeno() ? ' <a href="kosik.html">Přejít do ko
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-koupit]'); if (!t) return;
   const id = t.dataset.koupit, k = t.closest('.pole'), n = LX.cart.add(id, barva[id]);
-  $('.stav', k).innerHTML = (n ? `V košíku přibyl ${LX.product(id).name}, ${LX.colors[barva[id]].name.toLowerCase()}.` : PLNO) + doKosiku();
+  $('.stav', k).innerHTML = (n ? `Přidáno do košíku: ${LX.product(id).name}, ${LX.colors[barva[id]].name.toLowerCase()}.` : PLNO) + doKosiku();
   if (n) letDoKose($('[data-obr]', k));
 });
 
@@ -96,8 +96,8 @@ if (aktivni) {
   pocet.addEventListener('change', srovnej);
   const kup = () => {
     const chci = srovnej(), n = LX.cart.add(p.id, barva[p.id], chci);
-    $('#det-stav').innerHTML = (n ? `V košíku přibyl ${p.name}, ${LX.colors[barva[p.id]].name.toLowerCase()}, ${LX.kusy(n)}.${n < chci ? ' Víc kusů skladem není.' : ''}` : PLNO) + doKosiku();
-    $('#nakup-stav').innerHTML = n ? '<a href="kosik.html">Přejít do košíku</a>' : 'Víc kusů skladem není. <a href="kosik.html">Košík</a>';
+    $('#det-stav').innerHTML = (n ? `Přidáno do košíku: ${p.name}, ${LX.colors[barva[p.id]].name.toLowerCase()}, ${LX.kusy(n)}.${n < chci ? ' Víc kusů skladem není.' : ''}` : PLNO) + doKosiku();
+    $('#nakup-stav').innerHTML = !LX.cart.ulozeno() ? 'Prohlížeč košík neukládá.' : n ? '<a href="kosik.html">Přejít do košíku</a>' : 'Víc kusů skladem není. <a href="kosik.html">Košík</a>';
     if (n) letDoKose($('#det-img'));
   };
   $('#det-koupit').addEventListener('click', kup); $('#nakup-tl').addEventListener('click', kup);

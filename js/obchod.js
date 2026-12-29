@@ -5,15 +5,24 @@ window.LX = (() => {
     bezova: { name: 'Béžová' },
     hneda:  { name: 'Přírodní hnědá' },
     seda:   { name: 'Šedá' },
-    safran: { name: 'Šafránová' }
+    safran: { name: 'Šafránová' },
+    tortora: { name: 'Šedobéžová' },
+    ruzova: { name: 'Růžová' },
+    zelena: { name: 'Zelená' },
+    modra:  { name: 'Modrá' }
   };
 
   // Ceny v Kč včetně DPH. stock = UKÁZKOVÝ počet kusů skladem, nahraďte skutečným.
-  // color = barva, ve které se výrobek ukáže jako první.
+  // color = barva, ve které se výrobek ukáže jako první. colors = barvy, ve kterých se prodává.
+  const VLNA = ['bezova', 'hneda', 'seda', 'safran'];
   const products = [
-    { id: 'cave',   name: 'Cave',   price: 1290, stock: 12, color: 'safran' },
-    { id: 'nook',   name: 'Nook',   price: 1490, stock: 12, color: 'bezova' },
-    { id: 'basket', name: 'Basket', price: 1690, stock: 6,  color: 'hneda' }
+    { id: 'cave',   name: 'Cave',   price: 1290, stock: 12, color: 'safran', colors: VLNA },
+    { id: 'nook',   name: 'Nook',   price: 1490, stock: 12, color: 'bezova', colors: VLNA },
+    { id: 'basket', name: 'Basket', price: 1690, stock: 6,  color: 'hneda', colors: VLNA },
+    // UKÁZKOVÉ ceny, před prodejem nahraďte skutečnými
+    { id: 'prepravka', name: 'Přepravka', price: 1890, stock: 4, color: 'modra', colors: ['modra', 'ruzova', 'zelena'] },
+    { id: 'sedatko', name: 'Sedátko', price: 7290, stock: 2, color: 'tortora', colors: ['tortora', 'ruzova', 'zelena'] },
+    { id: 'podlozka', name: 'Podložka', price: 490, stock: 20, color: 'bezova', colors: ['bezova', 'hneda', 'seda', 'ruzova', 'zelena', 'modra'] }
   ];
 
   // UKÁZKOVÉ ceny dopravy, nahraďte ceníkem dopravce.
@@ -39,7 +48,7 @@ window.LX = (() => {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY));
       for (const i of Array.isArray(raw) ? raw : []) {
-        if (!i || !product(i.id) || !Object.hasOwn(colors, i.color) || !Number.isInteger(i.qty)) continue;
+        if (!i || !product(i.id) || !product(i.id).colors.includes(i.color) || !Number.isInteger(i.qty)) continue;
         if (out.some(o => o.id === i.id && o.color === i.color)) continue;
         const qty = Math.min(i.qty, left[i.id]);
         if (qty > 0) { out.push({ id: i.id, color: i.color, qty }); left[i.id] -= qty; }
