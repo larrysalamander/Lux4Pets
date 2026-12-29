@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Košík | Lux4Pets</title>
+<meta name="description" content="Košík a objednávka pelíšků Lux4Pets.">
+<!-- Ukázka: vyhledávače ji nemají zařazovat. Před spuštěním skutečného obchodu řádek smažte. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#471a3c">
+<meta name="format-detection" content="telephone=no">
+<!-- Náhled při sdílení odkazu. Když se změní adresa webu, změňte ji i tady. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Lux4Pets">
+<meta property="og:title" content="Košík | Lux4Pets">
+<meta property="og:description" content="Košík a objednávka pelíšků Lux4Pets.">
+<meta property="og:image" content="https://larrysalamander.github.io/Lux4Pets/img/nahled-odkazu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wdth,wght@75..100,400..700&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="js/obchod.js" defer></script>
+<script src="js/web.js" defer></script>
+</head>
+<body>
+<a class="tl skok" href="#obsah" data-g="svestka">Přeskočit na obsah</a>
+<p class="pruh">Ukázka e-shopu, objednat zatím nejde.</p>
+<header data-g="ruzova" id="hlavicka">
+  <div class="obal lista">
+    <a class="logo" href="index.html" aria-label="Lux4Pets, úvodní stránka">Lux4Pets</a>
+    <button class="menu-tl" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Hlavní">
+      <ul>
+        <li><a href="kolekce.html">Kolekce</a></li>
+        <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>
+        <li><a href="pro-obchody.html">Pro obchody a&nbsp;salony</a></li>
+        <li><a href="informace.html">Informace k&nbsp;nákupu</a></li>
+      </ul>
+    </nav>
+    <a class="kos" href="kosik.html" aria-current="page" id="kos"><span>Košík</span><span class="vchod" id="pocet" aria-hidden="true">0</span></a>
+  </div>
+</header>
+
+<main id="obsah" tabindex="-1">
+  <section class="prazdno-s" data-g="malina" id="kosik-prazdny" hidden>
+    <div class="obal prazdno">
+      <div>
+        <h1 tabindex="-1">Košík je zatím prázdný</h1>
+        <p class="uvodnik mezi">Na obrázku je Basket, otevřený košík s&nbsp;uchy. Všechny tři modely najdete v&nbsp;kolekci.</p>
+        <div class="akce"><a class="tl" href="kolekce.html">Vybrat pelíšek</a><a href="basket.html">Prohlédnout Basket</a></div>
+      </div>
+      <a class="pole-obr" href="basket.html" tabindex="-1" aria-hidden="true"><img src="img/basket-bezova.webp" srcset="img/basket-bezova-700.webp 700w, img/basket-bezova.webp 1400w" sizes="(max-width:599px) 340px, 600px" width="1400" height="1400" alt=""></a>
+    </div>
+  </section>
+  <div id="kosik-plny" hidden>
+    <section class="hlava" data-g="ruzova"><div class="obal"><h1 tabindex="-1">Košík</h1></div></section>
+    <section class="strih b" data-g="bila">
+      <div class="obal kosik-r">
+        <div>
+          <ul id="polozky" aria-label="Položky v košíku"></ul>
+          <form id="objednavka" data-hotovo="objednano" novalidate>
+            <fieldset class="sada"><legend>Doprava</legend><div class="volby" id="doprava"></div><p class="pozn odstup">Ceny dopravy jsou ukázkové.</p></fieldset>
+            <fieldset class="sada"><legend>Kontakt a&nbsp;doručení</legend>
+              <div class="pole-f">
+                <div><label for="o-jmeno">Jméno a&nbsp;příjmení</label><input type="text" id="o-jmeno" autocomplete="name" required data-chyba="Vyplňte jméno a příjmení."></div>
+                <div class="pul"><label for="o-mail">E-mail</label><input type="email" id="o-mail" autocomplete="email" required data-chyba="Vyplňte e-mail ve tvaru jana@example.cz."></div>
+                <div class="pul"><label for="o-tel">Telefon</label><input type="tel" id="o-tel" autocomplete="tel" pattern="[+]?([\s\-]*\d){9,14}\s*" required data-chyba="Vyplňte telefon, aspoň devět číslic."></div>
+                <div data-dop="box"><label for="o-misto">Město nebo PSČ výdejního místa</label><input type="text" id="o-misto" required data-chyba="Napište město nebo PSČ."><p class="odstup"><span class="doplnit">Mapu výdejních míst napojíme podle dopravce.</span></p></div>
+                <div data-dop="kuryr" hidden><label for="o-ulice">Ulice a&nbsp;číslo</label><input type="text" id="o-ulice" autocomplete="address-line1" required data-chyba="Vyplňte ulici a číslo."></div>
+                <div class="dvet" data-dop="kuryr" hidden><label for="o-mesto">Město</label><input type="text" id="o-mesto" autocomplete="address-level2" required data-chyba="Vyplňte město."></div>
+                <div class="tret" data-dop="kuryr" hidden><label for="o-psc">PSČ</label><input type="text" id="o-psc" inputmode="numeric" autocomplete="postal-code" pattern="\d{3} ?\d{2}" required data-chyba="Vyplňte PSČ, pět číslic."></div>
+                <div><label for="o-pozn">Poznámka <small>(nepovinná)</small></label><textarea id="o-pozn" placeholder="Třeba že jde o dárek"></textarea></div>
+              </div>
+            </fieldset>
+            <fieldset class="sada"><legend>Platba</legend><p><span class="doplnit">Způsoby platby doplníme po výběru platební služby.</span></p></fieldset>
+            <div>
+              <p>Odesláním potvrzujete, že jste si přečetli <a href="informace.html#podminky">obchodní podmínky</a> a&nbsp;informace o <a href="informace.html#udaje">osobních údajích</a>.</p>
+              <p class="celkem-r">Celkem <span data-celkem></span></p>
+              <button class="tl" type="submit">Objednat s&nbsp;povinností platby</button>
+            </div>
+          </form>
+          <div class="hotovo" id="objednano" data-g="safran" tabindex="-1" hidden><h2>Tohle je ukázka, nic se neodeslalo</h2><p>Objednávka nevznikla a&nbsp;nic neplatíte. Ve skutečném obchodě by tady bylo číslo objednávky a&nbsp;na e-mail by přišlo potvrzení.</p><button class="tl" type="button">Zpět k&nbsp;objednávce</button></div>
+        </div>
+        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Na vrácení máte 14&nbsp;dnů od převzetí.</p><p><span class="doplnit">Sem přijde povinné oznámení EU o právech při vadě zboží.</span></p></aside>
+      </div>
+    </section>
+  </div>
+  <noscript><section class="hlava" data-g="ruzova"><div class="obal"><h1>Košík potřebuje JavaScript</h1><p class="uvodnik">Zapněte ho v&nbsp;nastavení prohlížeče a&nbsp;stránku načtěte znovu.</p></div></section></noscript>
+</main>
+
+<footer class="strih b" data-g="svestka">
+  <div class="obal">
+    <div class="pata">
+      <div><h2>Výrobky</h2><ul>
+        <li><a href="cave.html">Cave</a></li>
+        <li><a href="nook.html">Nook</a></li>
+        <li><a href="basket.html">Basket</a></li>
+      </ul></div>
+      <div><h2>Nákup</h2><ul>
+        <li><a href="informace.html#doprava">Doprava a&nbsp;platba</a></li>
+        <li><a href="informace.html#vraceni"><strong>Odstoupit od smlouvy</strong></a></li>
+        <li><a href="informace.html#reklamace">Reklamace</a></li>
+        <li><a href="informace.html#podminky">Obchodní podmínky</a></li>
+        <li><a href="informace.html#udaje">Osobní údaje</a></li>
+      </ul></div>
+      <div><h2>Poradíme</h2><ul>
+        <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>
+        <li><a href="pro-obchody.html">Pro obchody a&nbsp;salony</a></li>
+        <li><a href="informace.html#bezpecnost">Bezpečnost výrobků</a></li>
+      </ul></div>
+      <div><h2>Kontakt</h2><p><span class="doplnit">E-mail, telefon, provozovatele a&nbsp;IČO doplníme.</span></p></div>
+    </div>
+    <p class="velke-logo" aria-hidden="true">Lux4Pets</p>
+    <p class="drobne">Tento web je ukázka. Obrázky jsou vizualizace, nahradí je fotografie skutečných výrobků.</p>
+  </div>
+</footer>
+</body>
+</html>

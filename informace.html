@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informace k nákupu | Lux4Pets</title>
+<meta name="description" content="Doprava, odstoupení od smlouvy, reklamace, obchodní podmínky a osobní údaje.">
+<!-- Ukázka: vyhledávače ji nemají zařazovat. Před spuštěním skutečného obchodu řádek smažte. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#471a3c">
+<meta name="format-detection" content="telephone=no">
+<!-- Náhled při sdílení odkazu. Když se změní adresa webu, změňte ji i tady. -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:site_name" content="Lux4Pets">
+<meta property="og:title" content="Informace k nákupu | Lux4Pets">
+<meta property="og:description" content="Doprava, odstoupení od smlouvy, reklamace, obchodní podmínky a osobní údaje.">
+<meta property="og:image" content="https://larrysalamander.github.io/Lux4Pets/img/nahled-odkazu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wdth,wght@75..100,400..700&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styl.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="js/obchod.js" defer></script>
+<script src="js/web.js" defer></script>
+</head>
+<body>
+<a class="tl skok" href="#obsah" data-g="svestka">Přeskočit na obsah</a>
+<p class="pruh">Ukázka e-shopu, objednat zatím nejde.</p>
+<header data-g="svestka" id="hlavicka">
+  <div class="obal lista">
+    <a class="logo" href="index.html" aria-label="Lux4Pets, úvodní stránka">Lux4Pets</a>
+    <button class="menu-tl" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Hlavní">
+      <ul>
+        <li><a href="kolekce.html">Kolekce</a></li>
+        <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>
+        <li><a href="pro-obchody.html">Pro obchody a&nbsp;salony</a></li>
+        <li><a href="informace.html" aria-current="page">Informace k&nbsp;nákupu</a></li>
+      </ul>
+    </nav>
+    <a class="kos" href="kosik.html" id="kos"><span>Košík</span><span class="vchod" id="pocet" aria-hidden="true">0</span></a>
+  </div>
+</header>
+
+<main id="obsah" tabindex="-1">
+  <section class="hlava" data-g="svestka"><div class="obal"><h1>Informace k&nbsp;nákupu</h1></div></section>
+  <section class="strih" data-g="bila">
+    <div class="obal info">
+      <ul class="obsah" aria-label="Obsah stránky">
+        <li><a class="text-tl" href="#doprava">Doprava a&nbsp;platba</a></li>
+        <li><a class="text-tl" href="#vraceni">Odstoupení do 14&nbsp;dnů</a></li>
+        <li><a class="text-tl" href="#reklamace">Reklamace</a></li>
+        <li><a class="text-tl" href="#podminky">Obchodní podmínky</a></li>
+        <li><a class="text-tl" href="#udaje">Osobní údaje</a></li>
+        <li><a class="text-tl" href="#bezpecnost">Bezpečnost výrobků</a></li>
+      </ul>
+      <div>
+        <section id="doprava"><h2>Doprava a&nbsp;platba</h2><table><caption>Ceny dopravy jsou ukázkové.</caption><tbody><tr><th scope="row">Výdejní místo</th><td data-cena-dopravy="box">89&nbsp;Kč</td></tr><tr><th scope="row">Kurýr na adresu</th><td data-cena-dopravy="kuryr">129&nbsp;Kč</td></tr></tbody></table><p class="odstup"><span class="doplnit">Dopravce, dobu dodání a&nbsp;způsoby platby doplníme.</span></p></section>
+        <section id="vraceni"><h2>Odstoupení do 14&nbsp;dnů</h2><p>Od smlouvy můžete odstoupit do 14&nbsp;dnů od převzetí a&nbsp;důvod psát nemusíte.</p><ul><li>Dejte nám vědět, že zboží vracíte. Stačí e-mail nebo formulář níže.</li><li>Pelíšek pošlete zpět nejpozději do 14&nbsp;dnů od odstoupení.</li><li>Peníze vrátíme do 14&nbsp;dnů od odstoupení, včetně nejlevnější nabízené dopravy k&nbsp;vám. S&nbsp;platbou můžeme počkat, dokud zboží nedostaneme nebo neprokážete, že jste ho odeslali.</li></ul><p><span class="doplnit">Adresu pro vrácení a&nbsp;informaci, kdo platí zpáteční dopravu, doplníme.</span></p>
+          <form class="odstup-v" id="odstoupit" data-hotovo="odstoupeno" novalidate><fieldset class="sada"><legend>Odstoupit od smlouvy online</legend><div class="pole-f">
+            <div><label for="s-jmeno">Jméno a&nbsp;příjmení</label><input type="text" id="s-jmeno" autocomplete="name" required data-chyba="Vyplňte jméno a příjmení."></div>
+            <div class="pul"><label for="s-cislo">Číslo objednávky</label><input type="text" id="s-cislo" required data-chyba="Vyplňte číslo objednávky."></div>
+            <div class="pul"><label for="s-mail">E-mail pro potvrzení</label><input type="email" id="s-mail" autocomplete="email" required data-chyba="Vyplňte e-mail ve tvaru jana@example.cz."></div>
+          </div></fieldset><button class="tl odstup" type="submit">Potvrdit odstoupení od smlouvy</button></form>
+          <div class="hotovo" id="odstoupeno" data-g="safran" tabindex="-1" hidden><h3>Tohle je ukázka, nic se neodeslalo</h3><p>Ve skutečném obchodě vám hned přijde potvrzení e-mailem.</p><button class="tl" type="button">Zpět k&nbsp;formuláři</button></div></section>
+        <section id="reklamace"><h2>Reklamace</h2><p>Vadu můžete vytknout do dvou let od převzetí. Když vadu odstraníme opravou, můžete vadu vytknout do tří let od převzetí. Popište ji a&nbsp;přiložte fotografii. Reklamaci vyřídíme nejpozději do 30&nbsp;dnů, pokud se nedohodneme jinak.</p><p>Drobný rozdíl v&nbsp;odstínu nebo tvaru patří k&nbsp;ruční výrobě.</p><p><span class="doplnit">Kontakt pro reklamace doplníme.</span></p><p><span class="doplnit">Sem přijde povinné oznámení EU o právech při vadě zboží.</span></p></section>
+        <section id="podminky"><h2>Obchodní podmínky</h2><p>Tady bude celé znění: kdo prodává, jak vzniká smlouva, ceny, platba, dodání a&nbsp;řešení sporů.</p><p><span class="doplnit">Název prodávajícího, IČO, sídlo a&nbsp;text podmínek doplníme po kontrole právníkem.</span></p></section>
+        <section id="udaje"><h2>Osobní údaje</h2><p>K&nbsp;vyřízení objednávky potřebujeme jméno, kontakt a&nbsp;místo doručení. Tady bude napsáno, komu údaje předáváme, jak dlouho je máme uložené a&nbsp;jak požádat o&nbsp;výmaz.</p><p><span class="doplnit">Správce údajů a&nbsp;doby uložení doplníme.</span></p></section>
+        <section id="bezpecnost"><h2>Bezpečnost výrobků</h2><p>U&nbsp;každého výrobku uvedeme údaje, které vyžaduje evropské nařízení o&nbsp;obecné bezpečnosti výrobků (GPSR).</p><table><tbody><tr><th scope="row">Výrobce</th><td><span class="doplnit">doplníme</span></td></tr><tr><th scope="row">Odpovědná osoba v&nbsp;EU</th><td><span class="doplnit">doplníme</span></td></tr><tr><th scope="row">Označení výrobku</th><td><span class="doplnit">doplníme podle štítku</span></td></tr><tr><th scope="row">Upozornění</th><td>Poškozený pelíšek zvířeti vezměte, utržené kusy plsti by mohlo spolknout.</td></tr></tbody></table></section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="strih b" data-g="svestka">
+  <div class="obal">
+    <div class="pata">
+      <div><h2>Výrobky</h2><ul>
+        <li><a href="cave.html">Cave</a></li>
+        <li><a href="nook.html">Nook</a></li>
+        <li><a href="basket.html">Basket</a></li>
+      </ul></div>
+      <div><h2>Nákup</h2><ul>
+        <li><a href="informace.html#doprava">Doprava a&nbsp;platba</a></li>
+        <li><a href="informace.html#vraceni"><strong>Odstoupit od smlouvy</strong></a></li>
+        <li><a href="informace.html#reklamace">Reklamace</a></li>
+        <li><a href="informace.html#podminky">Obchodní podmínky</a></li>
+        <li><a href="informace.html#udaje">Osobní údaje</a></li>
+      </ul></div>
+      <div><h2>Poradíme</h2><ul>
+        <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>
+        <li><a href="pro-obchody.html">Pro obchody a&nbsp;salony</a></li>
+        <li><a href="informace.html#bezpecnost">Bezpečnost výrobků</a></li>
+      </ul></div>
+      <div><h2>Kontakt</h2><p><span class="doplnit">E-mail, telefon, provozovatele a&nbsp;IČO doplníme.</span></p></div>
+    </div>
+    <p class="velke-logo" aria-hidden="true">Lux4Pets</p>
+    <p class="drobne">Tento web je ukázka. Obrázky jsou vizualizace, nahradí je fotografie skutečných výrobků.</p>
+  </div>
+</footer>
+</body>
+</html>

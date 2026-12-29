@@ -1,0 +1,46 @@
+# Lux4Pets – ukázka e-shopu
+
+Ukázkový web e-shopu s ručně plstěnými pelíšky. Funguje na mobilu i na počítači, dá se v něm vybírat barva, plnit košík a zkoušet formuláře. **Objednávky ani zprávy se nikam neodesílají.**
+
+Web je čisté HTML, CSS a JavaScript. Nic se neinstaluje, stačí otevřít `index.html`.
+
+**Web:** https://larrysalamander.github.io/Lux4Pets/
+
+Na mobilu stačí odkaz otevřít. Na plochu telefonu ho přidáte v nabídce prohlížeče volbou **Přidat na plochu**.
+
+## Jak web upravit
+
+1. Upravte soubory v počítači.
+2. Tady v repozitáři zvolte **Add file → Upload files**, přetáhněte upravené soubory a klikněte na **Commit changes**. Soubory se stejným názvem se přepíšou. Soubory ze složek `css`, `js` a `img` přetahujte i s jejich složkou.
+3. Za pár minut se změna ukáže na webu.
+
+Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og:image`. Podle ní se ve WhatsAppu nebo Messengeru ukazuje obrázek k odkazu.
+
+## Co je kde
+
+| Soubor | Stránka |
+|---|---|
+| `index.html` | Úvod |
+| `kolekce.html` | Kolekce s filtrem |
+| `cave.html`, `nook.html`, `basket.html` | Výrobky |
+| `kosik.html` | Košík a objednávka |
+| `velikosti-a-pece.html` | Velikosti a péče |
+| `pro-obchody.html` | Velkoobchod |
+| `informace.html` | Doprava, vrácení, reklamace, podmínky |
+| `404.html` | Neexistující adresa |
+| `css/styl.css` | Vzhled, barvy a písma jsou hned nahoře |
+| `js/obchod.js` | Ceny, sklad, doprava a košík |
+| `js/web.js` | Ovládání stránek |
+| `img/` | Obrázky, varianta `-700` je pro mobil |
+
+- **Ceny** měňte v `js/obchod.js`, na stránkách se přepíšou samy.
+- **Texty** měňte přímo v souborech `.html`. Hlavička a patička jsou v každém souboru zvlášť, úpravu je potřeba udělat všude.
+
+## Než z ukázky bude skutečný obchod
+
+- Doplnit všechna místa v čárkovaném rámečku: rozměry, složení, kontakty, IČO, platby a dopravu. Doprava a stav skladu jsou ukázkové.
+- Nahradit vizualizace fotografiemi skutečných výrobků.
+- Nechat právní texty zkontrolovat právníkem.
+- Přenést vzhled do e-shopové platformy, která umí objednávky a platby. GitHub Pages podle svých podmínek není určený k provozu skutečného e-shopu.
+- Smazat z hlavičky stránek řádek `noindex`, aby web našly vyhledávače, a z těla proužek „Ukázka e-shopu“.
+- Písma se načítají z Google Fonts. Pro ostrý provoz je lepší mít je uložená přímo na webu.
