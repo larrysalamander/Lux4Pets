@@ -79,7 +79,7 @@ header{position:sticky;top:0;z-index:20}
 .kos{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600;text-decoration:none;white-space:nowrap}
 .vchod{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:49% 51% 50% 50%/53% 52% 48% 47%;background:var(--bt);color:var(--btt);font:600 1.15rem/1 var(--nadpis);font-variant-numeric:tabular-nums}
 .menu-tl{display:none;min-height:48px;padding:8px 18px;border:0;border-radius:24px;background:transparent;box-shadow:inset 0 0 0 2.5px var(--t);color:inherit;font:600 1rem var(--text);cursor:pointer}
-@media(max-width:979px){
+@media(max-width:1239px){
   .lista{flex-wrap:wrap;min-height:68px;padding-block:10px}
   .menu-tl{display:block}
   .kos span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -129,14 +129,14 @@ header{position:sticky;top:0;z-index:20}
 
 .vzorky legend{font-size:.98rem;margin-bottom:8px}
 .vzorky legend b{font-weight:600}
-.karta{display:inline-flex;gap:2px;padding:4px;background:#fff;border-radius:30px 34px 28px 32px/32px 28px 34px 30px}
+.karta{display:inline-flex;flex-wrap:wrap;gap:2px;padding:4px;background:#fff;border-radius:30px 34px 28px 32px/32px 28px 34px 30px}
 .vz{position:relative;display:grid;place-items:center;width:48px;height:48px;cursor:pointer}
 .vz input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .vz i{width:34px;height:34px;border-radius:52% 48% 49% 51%/48% 52% 50% 50%;background:var(--c);transition:transform .2s;box-shadow:inset 0 0 0 1px #2b0d2226}
 .vz input:checked+i{transform:scale(.82);box-shadow:0 0 0 4px #fff,0 0 0 7.5px var(--ink)}
 .vz input:focus-visible+i{outline:3px solid var(--malina);outline-offset:8px;border-radius:50%}
 .vz span{display:none}
-.b-bezova{--c:#d8c6a8}.b-hneda{--c:#7a5a43}.b-seda{--c:#9b9a97}.b-safran{--c:#e0a021}
+.b-bezova{--c:#d8c6a8}.b-hneda{--c:#7a5a43}.b-seda{--c:#9b9a97}.b-safran{--c:#e0a021}.b-tortora{--c:#a3968a}.b-ruzova{--c:#e0a0aa}.b-zelena{--c:#7d9778}.b-modra{--c:#7f9fc0}
 
 /* domů: tři nestejná pole, hrany vystřižené */
 .trojice{display:grid;position:relative}
@@ -254,6 +254,7 @@ footer{padding-bottom:36px!important}
 .list .vz{width:auto;height:auto;padding:12px 2px 6px;align-content:start;gap:12px;font-size:.88rem;line-height:1.25;text-align:center}
 .list .vz i{width:50px;height:50px}
 .list .vz span{display:block}
+.list .karta:not(:has(.vz:nth-child(4))),.list .karta:has(.vz:nth-child(5)){grid-template-columns:repeat(3,1fr)}
 .krok{display:inline-flex;align-items:center;border-radius:26px;box-shadow:inset 0 0 0 2.5px var(--ink);background:#fff;color:var(--ink)}
 .krok button{width:48px;height:50px;border:0;background:none;color:inherit;font:600 1.5rem/1 var(--text);cursor:pointer;border-radius:24px}
 .krok button[aria-disabled=true]{opacity:.38;cursor:default}
