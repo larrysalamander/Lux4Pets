@@ -1,0 +1,206 @@
+/* Lux4Pets – ovládání stránek. Každá část se spustí jen tam, kde má na stránce své prvky. */
+(() => {
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// barva výrobku -> barva plochy, na které je vždy dobře vidět
+const PLOCHA = { bezova: 'malina', hneda: 'ruzova', seda: 'safran', safran: 'svestka' };
+const barva = Object.fromEntries(LX.products.map(p => [p.id, p.color]));
+const aktivni = document.body.dataset.vyrobek; // vyplněné jen na stránce výrobku
+const hlavicka = $('#hlavicka'), klid = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---- ceny z obchod.js ---- */
+$$('[data-cena]').forEach(e => { e.textContent = LX.czk(LX.product(e.dataset.cena).price); });
+$$('[data-cena-dopravy]').forEach(e => { e.textContent = LX.czk(LX.shipping.find(s => s.id === e.dataset.cenaDopravy).price); });
+
+/* ---- menu na mobilu ---- */
+const menu = $('#menu'), menuTl = $('.menu-tl');
+const zavri = () => { menu.classList.remove('otevreno'); menuTl.setAttribute('aria-expanded', 'false'); };
+menuTl.addEventListener('click', () => menuTl.setAttribute('aria-expanded', menu.classList.toggle('otevreno')));
+addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('otevreno')) { zavri(); menuTl.focus(); } });
+document.addEventListener('click', e => { if (!e.target.closest('header') || e.target.closest('#menu a')) zavri(); });
+addEventListener('pagehide', zavri);
+
+/* ---- barvy výrobků ---- */
+const obrazek = (o, id, b) => { o.srcset = `${LX.imgMale(id, b)} 700w, ${LX.img(id, b)} 1400w`; o.src = LX.img(id, b); };
+const mackni = o => { o.classList.remove('mackni'); void o.offsetWidth; o.classList.add('mackni'); };
+// spodní lišta na mobilu říká přesně to, co její tlačítko přidá
+const popisNakupu = () => {
+  const n = +$('#det-krok input').value;
+  $('#nakup-stav').textContent = `${LX.product(aktivni).name}, ${LX.colors[barva[aktivni]].name.toLowerCase()}${n > 1 ? ', ' + LX.kusy(n) : ''}`;
+};
+function obarvi(id, b, hrat) {
+  const zmena = barva[id] !== b;
+  barva[id] = b;
+  $$(`[data-vz="${id}"]`).forEach(f => {
+    $('[data-nazev]', f).textContent = LX.colors[b].name;
+    $$('input', f).forEach(i => { i.checked = i.value === b; }); // srovná i volbu, kterou si prohlížeč pamatuje
+  });
+  if (!zmena) return;
+  $$(`.pole[data-id="${id}"]`).forEach(e => {
+    e.dataset.g = PLOCHA[b];
+    const o = $('[data-obr]', e); obrazek(o, id, b); if (hrat) mackni(o);
+    $$('[data-odkaz]', e).forEach(a => { a.href = LX.url(id, b); });
+  });
+  if (aktivni === id) {
+    $('#det').dataset.g = hlavicka.dataset.g = PLOCHA[b];
+    const o = $('#det-img'); obrazek(o, id, b); if (hrat) mackni(o);
+    o.alt = o.alt.replace(/barva .+? \(/, `barva ${LX.colors[b].name.toLowerCase()} (`);
+    popisNakupu();
+    // barva zůstane v adrese, takže odkaz na výrobek jde poslat i s ní; u souboru otevřeného z disku to prohlížeč nedovolí
+    if (hrat) try { history.replaceState(null, '', LX.url(id, b)); } catch {}
+  }
+}
+const zAdresy = new URLSearchParams(location.search).get('barva');
+LX.products.forEach(p => obarvi(p.id, p.id === aktivni && Object.hasOwn(LX.colors, zAdresy ?? '') ? zAdresy : p.color));
+document.addEventListener('change', e => {
+  const f = e.target.closest('[data-vz]'); if (!f) return;
+  obarvi(f.dataset.vz, e.target.value, true);
+  if (f.closest('#det')) $('#det-stav').textContent = '';
+});
+
+/* ---- vložení do košíku ---- */
+function letDoKose(obr) {
+  const cil = $('#pocet');
+  if (klid.matches || !obr?.animate) return;
+  const a = obr.getBoundingClientRect(), b = cil.getBoundingClientRect(), k = obr.cloneNode();
+  if (a.bottom < 0 || a.top > innerHeight) return; // obrázek není vidět, nemá odkud letět
+  k.removeAttribute('id'); k.alt = ''; k.className = 'leti';
+  Object.assign(k.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  document.body.append(k);
+  const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+  k.animate([{ transform: 'none' }, { transform: `translate(${dx * .55}px,${dy * .75}px) scale(.4) rotate(-8deg)`, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(.03)` }], { duration: 620, easing: 'cubic-bezier(.5,0,.4,1)' }).onfinish = () => {
+    k.remove(); cil.animate([{ transform: 'none' }, { transform: 'scale(1.3,1.15)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+  };
+}
+const PLNO = 'V košíku už máte všechny kusy, které jsou skladem.';
+const doKosiku = () => LX.cart.ulozeno() ? ' <a href="kosik.html">Přejít do košíku</a>' : ' Prohlížeč ale košík neukládá, na další stránce bude prázdný.';
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-koupit]'); if (!t) return;
+  const id = t.dataset.koupit, k = t.closest('.pole'), n = LX.cart.add(id, barva[id]);
+  $('.stav', k).innerHTML = (n ? `V košíku přibyl ${LX.product(id).name}, ${LX.colors[barva[id]].name.toLowerCase()}.` : PLNO) + doKosiku();
+  if (n) letDoKose($('[data-obr]', k));
+});
+
+/* ---- stránka výrobku ---- */
+if (aktivni) {
+  const p = LX.product(aktivni), krok = $('#det-krok'), pocet = $('input', krok);
+  const srovnej = () => {
+    const v = Math.min(p.stock, Math.max(1, Math.floor(Number(pocet.value)) || 1));
+    pocet.value = v; pocet.max = p.stock; popisNakupu();
+    $('[data-o="-1"]', krok).setAttribute('aria-disabled', v <= 1);
+    $('[data-o="1"]', krok).setAttribute('aria-disabled', v >= p.stock);
+    return v;
+  };
+  pocet.value = 1; srovnej();
+  krok.addEventListener('click', e => { const o = e.target.dataset.o; if (o) { pocet.value = srovnej() + +o; srovnej(); } });
+  pocet.addEventListener('change', srovnej);
+  const kup = () => {
+    const chci = srovnej(), n = LX.cart.add(p.id, barva[p.id], chci);
+    $('#det-stav').innerHTML = (n ? `V košíku přibyl ${p.name}, ${LX.colors[barva[p.id]].name.toLowerCase()}, ${LX.kusy(n)}.${n < chci ? ' Víc kusů skladem není.' : ''}` : PLNO) + doKosiku();
+    $('#nakup-stav').innerHTML = n ? '<a href="kosik.html">Přejít do košíku</a>' : 'Víc kusů skladem není. <a href="kosik.html">Košík</a>';
+    if (n) letDoKose($('#det-img'));
+  };
+  $('#det-koupit').addEventListener('click', kup); $('#nakup-tl').addEventListener('click', kup);
+
+  // spodní lišta na mobilu
+  const vidim = new Set();
+  const hlidac = new IntersectionObserver(z => {
+    z.forEach(e => vidim[e.isIntersecting ? 'add' : 'delete'](e.target));
+    $('#nakup').classList.toggle('videt', !vidim.size);
+  }, { rootMargin: `-${hlavicka.offsetHeight + 40}px 0px 0px` }); // tlačítko pod přilepenou hlavičkou vidět není
+  hlidac.observe($('#det-koupit')); hlidac.observe($('footer'));
+}
+
+/* ---- filtr kolekce ---- */
+const filtry = $$('[data-filtr]');
+if (filtry.length) {
+  const filtruj = f => {
+    filtry.forEach(b => b.setAttribute('aria-pressed', b.dataset.filtr === f));
+    let n = 0;
+    $$('.triptych .pole').forEach(e => { const ok = !f || e.dataset.pro.split(',').includes(f); e.hidden = !ok; n += ok; });
+    $('#filtr-stav').textContent = n === 1 ? 'Zobrazen 1 model' : `Zobrazeny ${n} modely`;
+  };
+  filtry.forEach(b => b.addEventListener('click', () => filtruj(b.dataset.filtr)));
+}
+
+/* ---- počet v hlavičce ---- */
+LX.cart.onChange(() => {
+  const n = LX.cart.count();
+  $('#pocet').textContent = n; $('#kos').setAttribute('aria-label', `Košík, ${LX.kusy(n)}`);
+});
+
+/* ---- stránka košíku ---- */
+const polozky = $('#polozky');
+if (polozky) {
+  let doprava = LX.shipping[0].id;
+  const soucet = () => {
+    const s = LX.shipping.find(x => x.id === doprava);
+    $('#s-ks').textContent = LX.kusy(LX.cart.count()); $('#s-zbozi').textContent = LX.czk(LX.cart.sum());
+    $('#s-dopn').textContent = s.name; $('#s-dop').textContent = LX.czk(s.price);
+    $$('[data-celkem]').forEach(e => { e.textContent = LX.czk(LX.cart.sum() + s.price); });
+    $$('[data-dop]').forEach(e => { e.hidden = e.dataset.dop !== doprava; });
+  };
+  $('#doprava').innerHTML = LX.shipping.map(s => `<label><input type="radio" name="doprava" value="${s.id}" autocomplete="off"${s.id === doprava ? ' checked' : ''}><span>${s.name}</span><span>${LX.czk(s.price)}</span></label>`).join('');
+  $('#doprava').addEventListener('change', e => { doprava = e.target.value; soucet(); });
+
+  const radek = i => {
+    const k = `${i.id} ${i.color}`, popis = `${i.product.name}, ${i.colorName}`;
+    return `<li class="polozka">
+      <span class="kulate" data-g="${PLOCHA[i.color]}"><img src="${LX.imgMale(i.id, i.color)}" width="700" height="700" alt=""></span>
+      <div><h2><a href="${LX.url(i.id, i.color)}">${i.product.name}</a></h2><p>${i.colorName}<br>${LX.czk(i.product.price)} za kus</p></div>
+      <div class="pol-r">
+        <div class="krok" role="group" aria-label="Počet: ${popis}"><button type="button" data-f="${k} -" data-k="${k}" aria-label="Ubrat kus">−</button><input type="number" min="1" max="${i.product.stock}" inputmode="numeric" data-f="${k} i" data-k="${k}" aria-label="Počet"><button type="button" data-f="${k} +" data-k="${k}" aria-label="Přidat kus">+</button></div>
+        <button class="text-tl" type="button" data-f="${k} x" data-k="${k}" data-q="0">Odebrat<span class="sr"> ${popis}</span></button><span class="cena"></span>
+      </div></li>`;
+  };
+  LX.cart.onChange(() => {
+    const n = LX.cart.count(), l = LX.cart.list(), fokus = document.activeElement?.dataset?.f;
+    $('#kosik-prazdny').hidden = !!n; $('#kosik-plny').hidden = !n;
+    hlavicka.dataset.g = n ? 'ruzova' : 'malina';
+    // seznam se staví znovu jen při přidání nebo odebrání položky; jinak se mění hodnoty na místě, aby se neztratil fokus ani kliknutí
+    const klice = l.map(i => `${i.id} ${i.color}`).join();
+    if (polozky.dataset.klice !== klice) { polozky.dataset.klice = klice; polozky.innerHTML = l.map(radek).join(''); }
+    l.forEach((i, x) => {
+      const li = polozky.children[x], [min, plus] = $$('.krok button', li);
+      const plno = l.reduce((s, y) => s + (y.id === i.id ? y.qty : 0), 0) >= i.product.stock;
+      min.dataset.q = i.qty - 1; min.setAttribute('aria-disabled', i.qty < 2);
+      plus.dataset.q = i.qty + 1; plus.setAttribute('aria-disabled', plno);
+      $('.krok input', li).value = i.qty; $('.cena', li).textContent = LX.czk(i.total);
+    });
+    soucet();
+    // odebraná položka měla fokus: přesune se na nadpis
+    if (fokus && !document.activeElement?.dataset?.f) $(n ? '#kosik-plny h1' : '#kosik-prazdny h1').focus({ preventScroll: true });
+  });
+  polozky.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b && b.getAttribute('aria-disabled') !== 'true') LX.cart.set(...b.dataset.k.split(' '), +b.dataset.q); });
+  // prázdné pole nechá 1 kus, odebírá jen tlačítko Odebrat
+  polozky.addEventListener('change', e => { if (e.target.dataset.k) LX.cart.set(...e.target.dataset.k.split(' '), Math.max(1, Math.floor(+e.target.value) || 1)); });
+}
+
+/* ---- formuláře: UKÁZKA, nic se neodesílá ---- */
+function zkontroluj(f) {
+  let prvni = null;
+  $$('input[required]', f).forEach(i => {
+    if (i.closest('[hidden]')) return;
+    const v = i.value.trim(), ok = v && (i.type !== 'email' || /^\S+@\S+\.\S+$/.test(v)) && (!i.pattern || new RegExp(`^(?:${i.pattern})$`).test(v));
+    let c = $(`#${i.id}-ch`);
+    if (!c) { c = document.createElement('p'); c.className = 'chyba'; c.id = `${i.id}-ch`; i.after(c); i.setAttribute('aria-describedby', c.id); }
+    c.textContent = ok ? '' : i.dataset.chyba;
+    if (ok) i.removeAttribute('aria-invalid'); else { i.setAttribute('aria-invalid', 'true'); prvni ??= i; }
+  });
+  prvni?.focus();
+  return !prvni;
+}
+$$('form[data-hotovo]').forEach(f => {
+  const h = $(`#${f.dataset.hotovo}`);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!zkontroluj(f)) return;
+    f.hidden = true; h.hidden = false; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' });
+  });
+  f.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); $(`#${e.target.id}-ch`).textContent = ''; } });
+  $('button', h).addEventListener('click', () => { h.hidden = true; f.hidden = false; $('input', f).focus(); });
+});
+
+// barevné přechody zapnout až po načtení, jinak by stránka při otevření přebarvila hlavičku
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('pripraveno')));
+})();
