@@ -25,7 +25,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wdth,wght@75..100,400..700&family=Onest:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/styl.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');
+// úvodní animace jen při první návštěvě a jen když si návštěvník nevypnul pohyb
+try{if(!location.hash&&!sessionStorage.uvod&&matchMedia('(prefers-reduced-motion:no-preference)').matches){sessionStorage.uvod=1;document.documentElement.classList.add('hraj')}}catch{}</script>
 <script src="js/obchod.js" defer></script>
 <script src="js/web.js" defer></script>
 </head>
@@ -60,7 +62,11 @@
         <div class="akce"><a class="tl" href="#vyrobky">Prohlédnout výrobky</a><a href="velikosti-a-pece.html">Vybrat velikost</a></div>
       </div>
     </div>
-    <div class="uvod-obr"><picture><source media="(max-width:599px)" srcset="img/uvod-mobil.webp" width="1200" height="1200"><img src="img/uvod.webp" srcset="img/uvod-1280.webp 1280w, img/uvod.webp 2400w" sizes="(max-width:1179px) 108vw, 100vw" width="2400" height="1500" alt="Tři plstěné pelíšky, zelené sedátko s pelíškem, modrobílá přepravka a růžová pratelná podložka na šafránovém pozadí (vizualizace)" fetchpriority="high"></picture></div>
+    <div class="uvod-obr"><div class="scena"><script>
+// vrstvy úvodní animace: prázdná scéna, k ní postupně přibývají výrobky; čísla jsou [zleva, shora, šířka] v % obrázku
+if(document.documentElement.classList.contains('hraj')){const m=matchMedia('(max-width:599px)').matches,t=m?'mob':'pc',M=m?[[20.78,18.11,25.67],[53.44,18.11,25.89],[17.78,43.11,29.44],[11.78,67.56,36.56],[52.67,46.89,30.44],[44.11,74.67,43.56]]:[[50.62,41.6,18.21],[71.99,37.28,18.67],[28.78,50.62,20.14],[5.79,63.83,25],[66.9,64.94,23.92],[32.18,78.15,32.1]];
+document.currentScript.insertAdjacentHTML('beforebegin',[0,1,2,3,4,5].map(k=>`<img class="vrstva" alt="" src="img/uvod/${t}-s${k}.webp" style="--k:${k-1}">`).join('')+M.map((p,k)=>`<img class="pad" alt="" src="img/uvod/${t}-v${k+1}.webp" style="--k:${k};left:${p[0]}%;top:${p[1]}%;width:${p[2]}%">`).join(''))}
+</script><picture><source media="(max-width:599px)" srcset="img/uvod-mobil.webp" width="1200" height="1200"><img src="img/uvod.webp" srcset="img/uvod-1280.webp 1280w, img/uvod.webp 2400w" sizes="(max-width:1179px) 108vw, 100vw" width="2400" height="1500" alt="Tři plstěné pelíšky, zelené sedátko s pelíškem, modrobílá přepravka a růžová pratelná podložka na šafránovém pozadí (vizualizace)" fetchpriority="high"></picture></div></div>
   </section>
 
   <section class="trojice" id="vyrobky" aria-label="Pelíšky">
