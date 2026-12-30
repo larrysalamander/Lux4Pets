@@ -218,7 +218,8 @@ footer{padding-bottom:36px!important}
 .pata{display:grid;gap:34px 24px;grid-template-columns:repeat(auto-fit,minmax(142px,1fr))}
 .pata h2{font-size:1.3rem;margin-bottom:8px}
 .pata a{display:inline-flex;align-items:center;min-height:44px;padding-block:6px;line-height:1.3}
-.velke-logo{font:700 clamp(3.9rem,19.6vw,18.6rem)/.86 var(--nadpis);letter-spacing:-.035em;color:var(--safran);white-space:nowrap;margin:44px 0 26px -.03em}
+.velke-logo{max-width:none;margin:44px 0 26px}
+.velke-logo img{width:100%}
 .drobne{font-size:.9rem;max-width:none}
 
 /* ---------- kolekce ---------- */
