@@ -14,8 +14,9 @@ $$('[data-cena-dopravy]').forEach(e => { e.textContent = LX.czk(LX.shipping.find
 
 /* ---- menu na mobilu ---- */
 const menu = $('#menu'), menuTl = $('.menu-tl');
-const zavri = () => { menu.classList.remove('otevreno'); menuTl.setAttribute('aria-expanded', 'false'); };
-menuTl.addEventListener('click', () => menuTl.setAttribute('aria-expanded', menu.classList.toggle('otevreno')));
+const prepni = o => { menu.classList.toggle('otevreno', o); menuTl.setAttribute('aria-expanded', o); menuTl.textContent = o ? 'Zavřít' : 'Menu'; };
+const zavri = () => prepni(false);
+menuTl.addEventListener('click', () => prepni(!menu.classList.contains('otevreno')));
 addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('otevreno')) { zavri(); menuTl.focus(); } });
 document.addEventListener('click', e => { if (!e.target.closest('header') || e.target.closest('#menu a')) zavri(); });
 addEventListener('pagehide', zavri);
@@ -126,7 +127,7 @@ if (filtry.length) {
 /* ---- počet v hlavičce ---- */
 LX.cart.onChange(() => {
   const n = LX.cart.count();
-  $('#pocet').textContent = n; $('#kos').setAttribute('aria-label', `Košík, ${LX.kusy(n)}`);
+  $('#pocet').textContent = $('#pocet').dataset.n = n; $('#kos').setAttribute('aria-label', `Košík, ${LX.kusy(n)}`);
 });
 
 /* ---- stránka košíku ---- */
@@ -171,9 +172,32 @@ if (polozky) {
     // odebraná položka měla fokus: přesune se na nadpis
     if (fokus && !document.activeElement?.dataset?.f) $(n ? '#kosik-plny h1' : '#kosik-prazdny h1').focus({ preventScroll: true });
   });
-  polozky.addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b && b.getAttribute('aria-disabled') !== 'true') LX.cart.set(...b.dataset.k.split(' '), +b.dataset.q); });
+  // odebranou položku jde vrátit; nabídka zmizí s další změnou košíku nebo když zákazník začne vyplňovat objednávku
+  const vratit = $('#vratit'), vratitP = $('p', vratit), vratitTl = $('button', vratit);
+  let odebrano = null;
+  const nabidni = i => {
+    odebrano = i;
+    vratit.classList.toggle('videt', !!i); vratitTl.hidden = !i;
+    vratitP.textContent = i ? `Odebráno: ${i.product.name}, ${i.colorName.toLowerCase()}.` : '';
+  };
+  vratitTl.addEventListener('click', () => {
+    const i = odebrano; nabidni(null);
+    const n = LX.cart.add(i.id, i.color, i.qty, i.kam);
+    // jiná záložka mohla mezitím zabrat sklad
+    if (n < i.qty) { vratit.classList.add('videt'); vratitP.textContent = n ? `Víc kusů skladem není. Vráceno: ${LX.kusy(n)}.` : 'Vrátit nejde, všechny kusy už máte v košíku.'; }
+    ($(`[data-f="${i.id} ${i.color} x"]`) ?? $('#kosik-plny h1')).focus();
+  });
+  $('#objednavka').addEventListener('focusin', () => nabidni(null));
+
+  polozky.addEventListener('click', e => {
+    const b = e.target.closest('[data-q]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    const [id, color] = b.dataset.k.split(' '), l = LX.cart.list(), kam = l.findIndex(i => i.id === id && i.color === color);
+    LX.cart.set(id, color, +b.dataset.q);
+    nabidni(+b.dataset.q || kam < 0 ? null : { ...l[kam], kam });
+    if (odebrano) vratitTl.focus({ preventScroll: true });
+  });
   // prázdné pole nechá 1 kus, odebírá jen tlačítko Odebrat
-  polozky.addEventListener('change', e => { if (e.target.dataset.k) LX.cart.set(...e.target.dataset.k.split(' '), Math.max(1, Math.floor(+e.target.value) || 1)); });
+  polozky.addEventListener('change', e => { if (e.target.dataset.k) nabidni(null), LX.cart.set(...e.target.dataset.k.split(' '), Math.max(1, Math.floor(+e.target.value) || 1)); });
 }
 
 /* ---- formuláře: UKÁZKA, nic se neodesílá ---- */
@@ -191,14 +215,15 @@ function zkontroluj(f) {
   return !prvni;
 }
 $$('form[data-hotovo]').forEach(f => {
-  const h = $(`#${f.dataset.hotovo}`);
+  const h = $(`#${f.dataset.hotovo}`), k = $(`[data-patri="${f.id}"]`); // k = část formuláře, která na stránce stojí mimo něj
+  const ukaz = hotovo => { f.hidden = hotovo; h.hidden = !hotovo; if (k) k.hidden = hotovo; };
   f.addEventListener('submit', e => {
     e.preventDefault();
     if (!zkontroluj(f)) return;
-    f.hidden = true; h.hidden = false; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' });
+    ukaz(true); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' });
   });
   f.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); $(`#${e.target.id}-ch`).textContent = ''; } });
-  $('button', h).addEventListener('click', () => { h.hidden = true; f.hidden = false; $('input', f).focus(); });
+  $('button', h).addEventListener('click', () => { ukaz(false); $('input', f).focus(); });
 });
 
 /* ---- animace při posouvání ---- */

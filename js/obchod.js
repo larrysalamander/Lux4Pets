@@ -73,13 +73,13 @@ window.LX = (() => {
     list: () => items.map(i => ({ ...i, product: product(i.id), colorName: colors[i.color].name, total: i.qty * product(i.id).price })),
     count: () => items.reduce((s, i) => s + i.qty, 0),
     sum: () => items.reduce((s, i) => s + i.qty * product(i.id).price, 0),
-    /** Přidá kusy a vrátí, kolik jich skutečně přibylo (hlídá sklad). */
-    add(id, color, qty = 1) {
+    /** Přidá kusy a vrátí, kolik jich skutečně přibylo (hlídá sklad). kam = pořadí nové položky, jinak na konec. */
+    add(id, color, qty = 1, kam = Infinity) {
       nacti(); // jiná záložka mohla košík mezitím změnit
       const n = Math.min(qty, product(id).stock - inModel(id));
       if (n <= 0) { oznam(); return 0; }
       const f = items.find(i => i.id === id && i.color === color);
-      if (f) f.qty += n; else items.push({ id, color, qty: n });
+      if (f) f.qty += n; else items.splice(kam, 0, { id, color, qty: n });
       changed();
       return n;
     },
