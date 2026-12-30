@@ -40,7 +40,7 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `js/obchod.js` | Ceny, sklad, doprava a košík |
 | `js/web.js` | Ovládání stránek |
 | `js/ucet.js` | Účty, ochrana proti robotům a okno se slevou |
-| `ucty.sql` | Jednorázové nastavení databáze účtů |
+| `api/` | Server pro účty na VEDOSu: PHP, databáze, úklid a kontrola nastavení |
 | `js/souhlas.js` | Měření návštěvnosti a souhlas s ním, zatím vypnuté |
 | `pisma/` | Písma DynaPuff a Onest s licencí |
 | `img/` | Obrázky, varianta `-700` je pro mobil |
@@ -50,22 +50,38 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 
 ## Účty a sleva za registraci
 
-Teď je to ukázka: nic se neodesílá, heslo se neukládá a účet zmizí po zavření záložky. Skutečné účty zapnete takto:
+Teď je to ukázka: nic se neodesílá, heslo se neukládá a účet zmizí po zavření záložky. Serverová část pro webhosting VEDOS je hotová ve složce `api/` a čeká na zapnutí. Na GitHubu neběží, tam jen leží.
 
-1. Založte projekt na [supabase.com](https://supabase.com) v evropské oblasti (třeba Frankfurt).
-2. Založte widget na [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile), režim Managed, doménu webu, pre-clearance nechte vypnuté.
-3. V Supabase nastavte:
-   - **Authentication → Attack Protection:** zapněte CAPTCHA, vyberte Turnstile a vložte jeho tajný klíč. Bez toho ochrana proti robotům nic nechrání.
-   - **Authentication → Providers → Email:** potvrzení e-mailu zapnuté, heslo aspoň 10 znaků.
-   - **Authentication → URL Configuration:** Site URL je adresa webu, do Redirect URLs přidejte adresy `ucet.html` a `nove-heslo.html`.
-   - **Authentication → SMTP:** vlastní poštovní služba. Vestavěná posílá jen 2 e-maily za hodinu.
-   - **Authentication → Email Templates:** přeložte texty do češtiny. Do potvrzení registrace napište, že potvrzuje i zvolené novinky.
-   - **SQL Editor:** spusťte `ucty.sql`.
-4. Do `js/ucet.js` nahoru vložte adresu projektu, veřejný klíč (`sb_publishable_…`) a veřejný klíč Turnstile. **Tajné klíče do webu nikdy nedávejte.**
-5. Zařiďte, co slibují zásady ochrany osobních údajů: účty nepoužité 3 roky po upozornění mazat, data z měření e-mailů mazat po roce a doplnit dobu uložení záznamů o přihlášení.
-6. Vyzkoušejte registraci, potvrzení, přihlášení, nové heslo a smazání účtu.
+### Zapnutí na VEDOSu
 
-Výši slevy změníte v `js/obchod.js` (`sleva`) a v `obchodni-podminky.html`. Košík slevu jen ukazuje. Že má zákazník nárok a že ji ještě nevyužil, musí při objednávce ověřit server obchodu. Kdo už slevu využil, tomu ji pak web nesmí ukazovat.
+Je potřeba webhosting **NoLimit** (LowCost dovolí jen 50 e-mailů denně) a vlastní doména.
+
+1. **Hosting:** v administraci zvolte PHP 8.4, vypněte `display_errors` a zapněte HTTPS. Do souboru `.htaccess` ve složce `www` přidejte hned pod řádek `RewriteEngine On`:
+
+   ```
+   RewriteCond %{HTTPS} off
+   RewriteRule (.*) https://%{SERVER_NAME}/$1 [R=301,L]
+   ErrorDocument 404 /404.html
+   ```
+
+   Zbytek souboru nechte být, VEDOS ho potřebuje.
+2. **Databáze:** založte databázi a v phpMyAdmin do ní naimportujte `api/tabulky.sql`.
+3. **E-mail:** založte schránku, ze které budou zprávy chodit (třeba `info@vase-domena.cz`), a nechte zapnuté SPF a DKIM.
+4. **Ochrana proti robotům:** na [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) založte widget pro svou doménu, režim Managed, pre-clearance vypnuté. Dostanete dva klíče.
+5. **Nastavení:** zkopírujte `api/nastaveni.vzor.php` jako `api/nastaveni.php` a vyplňte ho. Patří do něj i tajný klíč Turnstile. **Tenhle soubor nikdy nedávejte na GitHub**, Git ho proto přeskakuje.
+6. **Zapnutí:** v `js/ucet.js` vložte do řádku `const TURNSTILE = '';` veřejný klíč. Tím zmizí poznámky o ukázce u účtů a texty na stránkách Osobní údaje a Cookies se samy přepnou. Udělejte to jen v kopii pro VEDOS, na GitHubu by účty přestaly fungovat.
+7. **Nahrání:** nahrajte přes FTP všechny soubory do složky webu, i `api/.htaccess`. Soubory `README.md` a `.gitignore` nahrávat nemusíte.
+8. **Kontrola:** otevřete `https://vase-domena.cz/api/kontrola.php?klic=…&posta=1` s hodnotou `klic_uklidu` z nastavení. Napíše, co je v pořádku a co opravit, a pošle zkušební e-mail. Potom zkuste otevřít `/api/tabulky.sql`: musí se objevit zákaz přístupu.
+9. **Úklid:** v části Cron nastavte jednou denně `https://vase-domena.cz/api/uklid.php?klic=…`. Maže prošlé odkazy a účty nepoužité 3 roky, předtím na to upozorní e-mailem.
+10. **Zkouška:** projděte registraci, potvrzení e-mailu, přihlášení, nové heslo a smazání účtu.
+
+### Co ještě zbývá
+
+- **Objednávky:** zatím neexistují, proto se sleva v košíku jen ukazuje. Až je bude server ukládat, musí cenu spočítat sám a slevu odečíst jen tehdy, když `uplatni_slevu()` v `api/spolecne.php` vrátí `true`. Při odstoupení od celé objednávky zavolejte `vrat_slevu()`.
+- **Novinky:** VEDOS hromadné rozesílání nedovoluje, bude potřeba zvláštní služba. Kdo s nimi souhlasí, je v tabulce `souhlasy`: platí vždy poslední řádek pro daný účet a druh. Data z měření e-mailů mažte po roce.
+- Výši slevy změníte v `js/obchod.js` (`sleva`) a v `obchodni-podminky.html`.
+
+Když něco nefunguje, podívejte se do `api/chyby.log`. Je v něm jen druh a místo chyby, žádné osobní údaje. Hodnotu `tajemstvi` po spuštění neměňte, jinak web zapomene, kdo už slevu využil.
 
 Okno se slevou se ukáže po 12 vteřinách nebo po posunutí stránky, jednou za 30 dní a jen nepřihlášeným.
 
@@ -82,5 +98,5 @@ Když přidáte jinou službu (mapa, video, chat, platby), dopište ji do `cooki
 - Nechat právní texty zkontrolovat právníkem. Jsou psané podle pravidel platných od 1. 1. 2027.
 - Odstoupení od smlouvy musí skutečně odejít a zákazník musí hned dostat e-mail s jeho zněním, datem a časem.
 - Oznámení EU o zákonné záruce (`img/zakonna-zaruka-eu.svg`) přidat i do potvrzovacího e-mailu. Soubor pochází od Evropské komise a nesmí se upravovat.
-- Přenést vzhled do e-shopové platformy, která umí objednávky a platby. GitHub Pages podle svých podmínek není určený k provozu skutečného e-shopu.
+- Přesunout web na VEDOS a doplnit objednávky a platby. GitHub Pages podle svých podmínek není určený k provozu skutečného e-shopu.
 - Smazat z hlavičky stránek řádek `noindex`, aby web našly vyhledávače, a z těla proužek „Ukázka e-shopu“.

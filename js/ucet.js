@@ -1,24 +1,21 @@
 /* Lux4Pets – registrace, přihlášení, účet a okno se slevou.
 
-   UKÁZKA: dokud nejsou vyplněné všechny tři hodnoty v UCTY, nic se neodesílá. Účet je jen „jako“,
+   UKÁZKA: dokud není vyplněný klíč TURNSTILE, nic se neodesílá. Účet je jen „jako“,
    drží se v této záložce prohlížeče a heslo se nikam neukládá.
 
-   OSTRÝ PROVOZ: účty vede služba Supabase a roboty hlídá Cloudflare Turnstile. Postup je v README.
-   Sem patří jen veřejné klíče. Tajné klíče (service_role, sb_secret_, tajný klíč Turnstile) sem NIKDY nepatří. */
+   OSTRÝ PROVOZ: účty vede server ve složce api/ na hostingu VEDOS a roboty hlídá Cloudflare Turnstile.
+   Postup je v README. Sem patří jen veřejný klíč (Site Key), tajný klíč patří do api/nastaveni.php. */
 (() => {
-const UCTY = {
-  url: '',       // adresa projektu, třeba 'https://abcdefgh.supabase.co'
-  klic: '',      // veřejný klíč, začíná sb_publishable_
-  turnstile: ''  // veřejný klíč webu z Cloudflare Turnstile
-};
+const TURNSTILE = ''; // veřejný klíč webu z Cloudflare Turnstile, začíná 0x
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const ostry = !!(UCTY.url && UCTY.klic && UCTY.turnstile);
+const ostry = !!TURNSTILE;
 const KEY = 'lux4pets-ucet', PREDEM = 'lux4pets-predvyplneni', OKNO = 'lux4pets-nabidka';
 const zde = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '') + '.html'; // GitHub Pages umí stránku i bez .html
 $$('[data-ucty]').forEach(e => { e.hidden = (e.dataset.ucty === 'ano') !== ostry; });
 
-/* ---- uložený účet: v ukázce jen do zavření záložky, naostro do odhlášení ---- */
+/* ---- uložený účet: v ukázce jen do zavření záložky, naostro do odhlášení ----
+   Naostro je to jen kopie údajů pro zobrazení. Samotné přihlášení drží cookie, ke které se skripty nedostanou. */
 const sklad = () => ostry ? localStorage : sessionStorage;
 let nouze = null; // prohlížeč ukládání zakázal: účet platí jen na této stránce
 let ja = null;    // čí účet tahle stránka ukazuje; v jiné záložce se mezitím může přihlásit někdo jiný
@@ -29,71 +26,52 @@ const zustava = () => { if (kdo() !== ja) throw new Chyba('jiny_ucet'); };
 const dopln = zmeny => { zustava(); uloz({ ...nacti(), ...zmeny }); };
 const naZacatku = ja = kdo();
 
-class Chyba extends Error { constructor(kod, stav) { super(kod); this.kod = kod; this.stav = stav; } }
+class Chyba extends Error { constructor(kod) { super(kod); this.kod = kod; } }
 
-/* ---- spojení se Supabase, bez knihovny ---- */
-async function volej(cesta, { metoda = 'POST', telo, token } = {}) {
+/* ---- spojení se serverem ---- */
+async function volej(akce, telo = {}) {
   let r, o;
   try {
-    r = await fetch(UCTY.url + cesta, {
-      method: metoda, signal: AbortSignal.timeout(15000),
-      headers: { apikey: UCTY.klic, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
-      body: telo && JSON.stringify(telo)
+    r = await fetch(`api/ucet.php?akce=${akce}`, {
+      method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(20000),
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(telo)
     });
     const text = await r.text(); // přerušená odpověď není prázdná odpověď
-    try { o = JSON.parse(text || '{}') ?? {}; } catch (e) { if (r.ok) throw e; o = {}; }
+    try { o = JSON.parse(text); } catch (e) { if (r.ok) throw e; o = {}; }
   } catch { throw new Chyba('spojeni'); }
-  // server přihlášení už neuznává: zapomenout ho, jinak by se Účet a Přihlášení přehazovaly dokola
-  if (token && (r.status === 401 || ['bad_jwt', 'session_not_found', 'session_expired', 'user_not_found'].includes(o.error_code ?? o.code))) { if (nacti()?.token === token) uloz(null); throw new Chyba('session_expired'); }
-  if (!r.ok) throw new Chyba(o.error_code ?? (typeof o.code === 'string' ? o.code : null) ?? (r.status === 429 ? 'over_request_rate_limit' : r.status === 401 ? 'session_expired' : 'neznama'), r.status);
+  if (!r.ok) throw new Chyba(o.chyba ?? 'neznama');
   return o;
 }
-const relace = (o, uzivatel = o.user) => ({ id: uzivatel.id, token: o.access_token, obnova: o.refresh_token, do: Date.now() + o.expires_in * 1000, email: uzivatel.email, data: uzivatel.user_metadata ?? {} });
-const robot = t => ({ gotrue_meta_security: { captcha_token: t } });
-const adresa = s => encodeURIComponent(new URL(s, location.href).href.split(/[?#]/)[0]);
-
-// platný token; o obnovu se stará vždy jen jedna záložka, obnovovací klíč jde použít jen jednou
-async function token() {
-  const zajisti = async () => {
-    const u = nacti();
-    if (!u) throw new Chyba('session_expired');
-    zustava();
-    if (u.do - Date.now() > 60000) return u.token;
-    try {
-      const n = relace(await volej('/auth/v1/token?grant_type=refresh_token', { telo: { refresh_token: u.obnova } }));
-      zustava(); uloz(n); return n.token;
-    } catch (e) {
-      // odhlásit jen tehdy, když server obnovu opravdu odmítl, ne při výpadku
-      if (![400, 401, 403, 404, 422].includes(e.stav)) throw e;
-      zustava(); uloz(null); throw new Chyba('session_expired');
-    }
-  };
-  return navigator.locks ? navigator.locks.request(KEY, zajisti) : zajisti();
+// jen pro přihlášené; server porovná, že jde o účet, který je vidět na stránce
+async function volejMuj(akce, telo = {}) {
+  zustava();
+  if (!nacti()) throw new Chyba('prihlaseni');
+  try { return await volej(akce, { ...telo, ucet: ja }); }
+  catch (e) { if (e.kod === 'prihlaseni' && kdo() === ja) uloz(null); throw e; } // jinak by se Účet a Přihlášení přehazovaly dokola
 }
 
 const pockej = () => new Promise(r => setTimeout(r, 350)); // ukázka: ať je vidět, že tlačítko pracuje
 const sluzba = ostry ? {
   /** Vrátí true, když je účet hned přihlášený; false, když se čeká na potvrzení e-mailu. */
-  async registruj(email, heslo, data, t) {
-    const o = await volej(`/auth/v1/signup?redirect_to=${adresa('ucet.html')}`, { telo: { email, password: heslo, data, ...robot(t) } });
-    if (!o.access_token) return false;
-    uloz(relace(o)); return true;
+  async registruj(email, heslo, data, robot) { await volej('registrace', { email, heslo, data, robot }); return false; },
+  async potvrd(klic) { await volej('potvrzeni', { klic }); },
+  async prihlas(email, heslo, robot) { uloz(await volej('prihlaseni', { email, heslo, robot })); },
+  async zapomenute(email, robot) { await volej('zapomenute', { email, robot }); },
+  async obnovHeslo(klic, heslo) { await volej('obnova', { klic, heslo }); },
+  async zmenHeslo(stare, heslo) { await volejMuj('heslo', { stare, heslo }); },
+  async zmen(data) { dopln(await volejMuj('zmena', { data })); },
+  /** Srovná kopii údajů se serverem: platí účet, který uznává on. */
+  async obnov() {
+    try { const u = await volej('ja'); zustava(); uloz(u); }
+    catch (e) { if (e.kod === 'prihlaseni' && kdo() === ja) uloz(null); throw e; }
   },
-  async prihlas(email, heslo, t) { uloz(relace(await volej('/auth/v1/token?grant_type=password', { telo: { email, password: heslo, ...robot(t) } }))); },
-  async zapomenute(email, t) { await volej(`/auth/v1/recover?redirect_to=${adresa('nove-heslo.html')}`, { telo: { email, ...robot(t) } }); },
-  async noveHeslo(heslo) { await volej('/auth/v1/user', { metoda: 'PUT', token: await token(), telo: { password: heslo } }); },
-  async zmen(data) {
-    const o = await volej('/auth/v1/user', { metoda: 'PUT', token: await token(), telo: { data } });
-    dopln({ data: o.user_metadata });
-  },
-  async obnov() { const o = await volej('/auth/v1/user', { metoda: 'GET', token: await token() }); if (!o.email) throw new Chyba('neznama'); dopln({ email: o.email, data: o.user_metadata ?? {} }); },
-  async odhlas() { try { await volej('/auth/v1/logout?scope=local', { token: await token() }); } catch {} uloz(null); },
-  async smaz() { await volej('/rest/v1/rpc/smaz_muj_ucet', { token: await token(), telo: {} }); uloz(null); }
+  async odhlas() { await volej('odhlaseni'); uloz(null); },
+  async smaz() { await volejMuj('smazani'); uloz(null); }
 } : {
   async registruj(email, heslo, data) { await pockej(); uloz({ email, data }); return true; },
   async prihlas(email) { await pockej(); uloz({ email, data: {} }); },
   async zapomenute() { await pockej(); },
-  async noveHeslo() { await pockej(); },
+  async zmenHeslo() { await pockej(); },
   async zmen(data) { await pockej(); dopln({ data: { ...nacti().data, ...data } }); },
   async obnov() {},
   async odhlas() { uloz(null); },
@@ -102,17 +80,17 @@ const sluzba = ostry ? {
 
 const TEXTY = {
   spojeni: 'Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu.',
-  invalid_credentials: 'E-mail nebo heslo nesedí. Zkuste to znovu, nebo si nastavte nové heslo.',
-  email_not_confirmed: 'Nejdřív prosím potvrďte svůj e-mail. Odkaz jsme vám poslali při registraci.',
-  weak_password: 'Tohle heslo je příliš slabé. Zvolte delší nebo méně obvyklé.',
-  same_password: 'Nové heslo musí být jiné než to dosavadní.',
-  email_address_invalid: 'Tenhle e-mail nejde použít. Zkontrolujte, jestli v něm není překlep.',
-  captcha_failed: 'Ověření proti robotům neprošlo. Zkuste ho prosím znovu.',
-  over_email_send_rate_limit: 'E-mail jsme vám před chvílí poslali. Další si vyžádejte za pár minut.',
-  over_request_rate_limit: 'Pokusů bylo moc rychle za sebou. Zkuste to za pár minut.',
-  user_already_exists: 'Účet s tímto e-mailem už existuje. Zkuste se přihlásit.',
-  reauthentication_needed: 'Kvůli bezpečnosti se prosím odhlaste, znovu přihlaste a heslo změňte pak.',
-  session_expired: 'Přihlášení vypršelo. Přihlaste se prosím znovu.',
+  udaje: 'E-mail nebo heslo nesedí. Zkuste to znovu, nebo si nastavte nové heslo.',
+  slabe_heslo: 'Tohle heslo je příliš slabé. Zvolte delší nebo méně obvyklé.',
+  dlouhe_heslo: 'Tohle heslo je příliš dlouhé. Zkraťte ho asi na 60 znaků.',
+  stejne_heslo: 'Nové heslo musí být jiné než to dosavadní.',
+  stare_heslo: 'Dosavadní heslo nesedí.',
+  email: 'Tenhle e-mail nejde použít. Zkontrolujte, jestli v něm není překlep.',
+  robot: 'Ověření proti robotům neprošlo. Zkuste ho prosím znovu.',
+  limit: 'Pokusů bylo moc rychle za sebou. Zkuste to za pár minut.',
+  posta: 'Nepodařilo se odeslat e-mail. Zkuste to prosím za chvíli znovu.',
+  odkaz: 'Odkaz už neplatí nebo byl použitý.',
+  prihlaseni: 'Přihlášení vypršelo. Přihlaste se prosím znovu.',
   jiny_ucet: 'V jiné záložce se mezitím přihlásil jiný účet. Obnovte prosím stránku.',
   neznama: 'Něco se nepovedlo. Zkuste to prosím za chvíli znovu.'
 };
@@ -121,8 +99,10 @@ const vysvetli = e => TEXTY[e.kod] ?? TEXTY.neznama;
 /* ---- co z účtu potřebuje zbytek webu ---- */
 LX.ucet = {
   prihlasen: () => !!nacti(),
-  /** Sleva v Kč z ceny zboží. Naostro ji musí znovu spočítat a ověřit obchod, prohlížeči se věřit nedá. */
-  sleva: castka => nacti() ? Math.round(castka * LX.sleva / 100) : 0
+  /** Má přihlášený ještě nevyužitou slevu? */
+  narok: () => !!nacti() && nacti().sleva !== false,
+  /** Sleva v Kč z ceny zboží. Naostro ji musí při objednávce znovu ověřit server (uplatni_slevu), prohlížeči se věřit nedá. */
+  sleva: castka => LX.ucet.narok() ? Math.round(castka * LX.sleva / 100) : 0
 };
 $$('[data-ucet-odkaz]').forEach(a => { if (nacti()) a.href = 'ucet.html'; });
 $$('[data-sleva]').forEach(e => { e.textContent = `${LX.sleva}\u00a0%`; });
@@ -149,14 +129,6 @@ const vypln = (f, d) => {
   for (const k of ['jmeno', 'prijmeni', 'email', 'narozeniny', 'zvire']) if (f.elements[k] && typeof d[k] === 'string') f.elements[k].value = d[k];
   for (const k of ['novinky', 'mereni']) if (f.elements[k]) f.elements[k].checked = d[k] === true;
 };
-// k souhlasu patří datum a znění, aby šel později doložit; datum se mění jen se změnou volby
-const ZNENI = '2026-12-30';
-const seSouhlasy = (d, drive = {}) => {
-  const o = { ...d, znam_souhlasu: { ...drive.znam_souhlasu } };
-  for (const k of ['novinky', 'mereni']) if (d[k] !== (drive[k] === true)) o.znam_souhlasu[k] = [...(o.znam_souhlasu[k] ?? []), { ano: d[k], kdy: new Date().toISOString(), zneni: ZNENI }].slice(-10); // historie, starší záznam se nepřepisuje
-  return o;
-};
-
 /* ---- ochrana proti robotům ---- */
 let skript;
 const turnstile = () => skript ??= new Promise((ok, ne) => {
@@ -176,7 +148,7 @@ function ochrana(e) {
     let t = null, id;
     turnstile().then(ts => {
       id = ts.render($('.turnstile', e), {
-        sitekey: UCTY.turnstile, language: 'cs', theme: 'light', size: e.clientWidth < 300 ? 'compact' : 'flexible',
+        sitekey: TURNSTILE, language: 'cs', theme: 'light', size: e.clientWidth < 300 ? 'compact' : 'flexible',
         callback: x => { t = x; chyba(''); }, 'expired-callback': () => { t = null; }, 'timeout-callback': () => { t = null; },
         'error-callback': () => { t = null; chyba('Ověření proti robotům se nenačetlo. Obnovte stránku, případně vypněte blokování reklam.'); return true; }
       });
@@ -227,9 +199,9 @@ function obsluz(f, prace) {
     tl.setAttribute('aria-disabled', 'true'); tl.textContent = 'Chvilku…';
     try { await prace(t, h => { zprava.textContent = h; zprava.classList.add('dobre'); }); }
     catch (x) {
-      const pole = f.elements[{ weak_password: 'heslo', same_password: 'heslo', email_address_invalid: 'email', user_already_exists: 'email' }[x.kod]];
+      const pole = f.elements[{ slabe_heslo: 'heslo', dlouhe_heslo: 'heslo', stejne_heslo: 'heslo', stare_heslo: 'stare', email: 'email' }[x.kod]];
       if (pole) { LX.chybaPole(pole, vysvetli(x)); pole.focus(); hlidac?.znovu(); return; }
-      zprava.textContent = vysvetli(x); zprava.focus(); hlidac?.znovu(); if (x.kod === 'session_expired') setTimeout(() => location.replace('prihlaseni.html'), 2500);
+      zprava.textContent = vysvetli(x); zprava.focus(); hlidac?.znovu(); if (x.kod === 'prihlaseni') setTimeout(() => location.replace('prihlaseni.html'), 2500);
     }
     finally { tl.removeAttribute('aria-disabled'); tl.textContent = popis; }
   });
@@ -243,22 +215,13 @@ const doKosiku = () => new URLSearchParams(location.search).get('zpet') === 'kos
 const dal = () => location.replace(doKosiku() ? 'kosik.html' : 'ucet.html');
 const hotovo = h => { $('#ucet-form').hidden = true; h.hidden = false; h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); };
 
-// odkaz z e-mailu (potvrzení registrace, nové heslo) přinese přihlášení za znakem #; z adresy hned zmizí
-async function zOdkazu() {
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (!ostry || !(h.has('access_token') || h.has('error'))) return null;
-  history.replaceState(null, '', location.pathname);
-  if (h.has('error')) return 'chyba';
-  try {
-    const o = { access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 };
-    uloz(relace(o, await volej('/auth/v1/user', { metoda: 'GET', token: o.access_token })));
-    return h.get('type') ?? 'ok';
-  } catch (e) {
-    if (e.kod !== 'spojeni') return 'chyba';
-    history.replaceState(null, '', `${location.pathname}#${h}`); // odkaz jde použít jen jednou, po obnovení stránky se zkusí znovu
-    return 'spojeni';
-  }
+// odkaz z e-mailu nese klíč za znakem #, takže se neposílá na server v adrese; z adresy hned zmizí
+function zOdkazu(co) {
+  const k = new URLSearchParams(location.hash.slice(1)).get(co);
+  if (k) history.replaceState(null, '', location.pathname + location.search);
+  return ostry ? k : null;
 }
+const ohlas = t => { $('#hlaska').textContent = t; $('#hlaska').hidden = false; };
 
 if (doKosiku()) $$('main a').forEach(a => { if (/^(registrace|prihlaseni|nove-heslo)\.html$/.test(a.getAttribute('href'))) a.href += '?zpet=kosik'; });
 
@@ -268,37 +231,56 @@ const stranky = {
     const f = $('#registrace'); vypln(f, prevezmi(PREDEM) ?? {});
     obsluz(f, async t => {
       const mail = f.elements.email.value.trim();
-      if (await sluzba.registruj(mail, f.elements.heslo.value, seSouhlasy(cti(f)), t)) { predej(HLASKY, doKosiku() ? 'Účet je hotový a sleva je odečtená.' : 'Účet je hotový, vítejte u nás.'); return dal(); }
+      if (await sluzba.registruj(mail, f.elements.heslo.value, cti(f), t)) { predej(HLASKY, doKosiku() ? 'Účet je hotový a sleva je odečtená.' : 'Účet je hotový, vítejte u nás.'); return dal(); }
       f.reset(); $('#potvrdit-mail').textContent = mail; hotovo($('#potvrdit'));
     });
   },
-  'prihlaseni.html'() {
-    if (nacti()) return dal();
-    const h = prevezmi(HLASKY); if (h) { $('#hlaska').textContent = h; $('#hlaska').hidden = false; }
-    const f = $('#prihlaseni');
+  async 'prihlaseni.html'() {
+    const f = $('#prihlaseni'), klic = zOdkazu('potvrdit');
+    if (klic) {
+      try { await sluzba.potvrd(klic); ohlas('E-mail je potvrzený a účet je hotový. Teď se přihlaste.'); }
+      catch (e) { ohlas(e.kod === 'odkaz' ? 'Odkaz už neplatí nebo byl použitý. Zkuste se přihlásit, nebo se zaregistrujte znovu.' : `${vysvetli(e)} Pak klepněte na odkaz v e-mailu ještě jednou.`); }
+    } else {
+      if (nacti()) return dal();
+      const h = prevezmi(HLASKY); if (h) ohlas(h);
+    }
     obsluz(f, async t => { await sluzba.prihlas(f.elements.email.value.trim(), f.elements.heslo.value, t); dal(); });
   },
-  async 'nove-heslo.html'() {
-    const druh = await zOdkazu(), z = $('#zadost'), n = $('#nastavit');
-    if (druh === 'chyba') $('.zprava', z).textContent = 'Odkaz už neplatí nebo byl použitý. Pošlete si nový.';
-    if (druh === 'spojeni') $('.zprava', z).textContent = 'Nepodařilo se spojit se serverem. Zkontrolujte připojení a obnovte stránku.';
-    const menim = druh === 'recovery' || (!druh && !!nacti()); // přihlášený si heslo mění rovnou, ale ne po nepovedeném odkazu
-    z.hidden = menim; n.hidden = !menim;
+  'nove-heslo.html'() {
+    const klic = zOdkazu('obnova'), z = $('#zadost'), n = $('#nastavit');
+    const menim = klic || nacti(); // přihlášený si heslo mění rovnou, jen k tomu musí znát to dosavadní
+    z.hidden = !!menim; n.hidden = !menim; $('#stare').hidden = !!klic;
     if (menim) $('h1').textContent = 'Nové heslo';
     obsluz(z, async t => { await sluzba.zapomenute(z.elements.email.value.trim(), t); hotovo($('#odeslano')); });
-    obsluz(n, async () => { await sluzba.noveHeslo(n.elements.heslo.value); predej(HLASKY, 'Heslo je změněné.'); location.replace('ucet.html'); });
+    obsluz(n, async () => {
+      const heslo = n.elements.heslo.value;
+      if (!klic) { await sluzba.zmenHeslo(n.elements.stare.value, heslo); predej(HLASKY, 'Heslo je změněné.'); return location.replace('ucet.html'); }
+      try { await sluzba.obnovHeslo(klic, heslo); } catch (e) {
+        if (e.kod !== 'odkaz') throw e;
+        n.hidden = true; z.hidden = false; $('.zprava', z).textContent = 'Odkaz už neplatí nebo byl použitý. Pošlete si nový.'; $('.zprava', z).focus(); return;
+      }
+      uloz(null); predej(HLASKY, 'Heslo je změněné. Teď se přihlaste.'); location.replace('prihlaseni.html');
+    });
   },
   async 'ucet.html'() {
-    const druh = await zOdkazu();
-    if (druh === 'spojeni') { $('#hlaska').textContent = 'Nepodařilo se spojit se serverem. Zkontrolujte připojení a obnovte stránku.'; $('#hlaska').hidden = false; return; }
-    if (!nacti()) { if (druh === 'chyba') predej(HLASKY, 'Odkaz už neplatí nebo byl použitý. Zkuste se přihlásit.'); return location.replace('prihlaseni.html'); }
-    try { await sluzba.obnov(); } catch (e) { if (e.kod === 'session_expired') { predej(HLASKY, TEXTY.session_expired); return location.replace('prihlaseni.html'); } }
+    // naostro rozhoduje server: prohlížeč mohl ukládání zakázat, a přesto je zákazník přihlášený
+    const znam = !!nacti();
+    if (!ostry && !znam) return location.replace('prihlaseni.html');
+    const pomale = setTimeout(() => ohlas('Načítáme váš účet…'), 600);
+    try { await sluzba.obnov(); } catch (e) {
+      if (e.kod === 'prihlaseni' && znam) predej(HLASKY, TEXTY.prihlaseni);
+      if (!nacti()) return location.replace('prihlaseni.html');
+    }
+    clearTimeout(pomale); $('#hlaska').hidden = true;
     const f = $('#udaje-f'), u = nacti();
     $('#ucet-mail').textContent = u.email; vypln(f, u.data); $('#ucet').hidden = false;
-    const h = prevezmi(HLASKY) ?? (druh === 'signup' ? 'E-mail je potvrzený, účet je hotový.' : null);
-    if (h) { $('#hlaska').textContent = h; $('#hlaska').hidden = false; }
-    obsluz(f, async (t, dobre) => { await sluzba.zmen(seSouhlasy(cti(f), nacti()?.data)); dobre('Uloženo.'); });
-    $('#odhlasit').addEventListener('click', async () => { await sluzba.odhlas(); predej(HLASKY, 'Jste odhlášeni.'); location.replace('prihlaseni.html'); });
+    $('#ucet-sleva').hidden = !LX.ucet.narok(); $('#ucet-sleva-ne').hidden = LX.ucet.narok();
+    const h = prevezmi(HLASKY); if (h) ohlas(h);
+    obsluz(f, async (t, dobre) => { await sluzba.zmen(cti(f)); dobre('Uloženo.'); });
+    $('#odhlasit').addEventListener('click', async () => {
+      try { await sluzba.odhlas(); } catch (e) { return ohlas(vysvetli(e)); } // bez spojení by přihlášení na serveru zůstalo
+      predej(HLASKY, 'Jste odhlášeni.'); location.replace('prihlaseni.html');
+    });
     const s = $('#smazat'), p = $('#smazat-opravdu');
     s.addEventListener('click', () => { p.hidden = false; s.hidden = true; $('#smazat-text').focus(); });
     $('#smazat-ne').addEventListener('click', () => { p.hidden = true; s.hidden = false; s.focus(); });
@@ -306,7 +288,10 @@ const stranky = {
   },
   'kosik.html'() {
     const u = nacti(); if (!u) return;
-    const h = prevezmi(HLASKY); if (h) { $('#hlaska').textContent = h; $('#hlaska').hidden = false; }
+    const h = prevezmi(HLASKY); if (h) ohlas(h);
+    // přihlášení mohlo vypršet nebo se sleva už využila: souhrn musí odpovídat serveru
+    const narok = LX.ucet.narok(), kdoTo = ja;
+    sluzba.obnov().catch(() => {}).then(() => { if (LX.ucet.narok() !== narok || kdo() !== kdoTo) location.reload(); });
     const j = $('#o-jmeno'), m = $('#o-mail');
     j.value ||= [u.data.jmeno, u.data.prijmeni].filter(Boolean).join(' '); m.value ||= u.email;
   }

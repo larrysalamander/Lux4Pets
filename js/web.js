@@ -140,7 +140,7 @@ if (polozky) {
     $('#s-ks').textContent = LX.kusy(LX.cart.count()); $('#s-zbozi').textContent = LX.czk(LX.cart.sum());
     $('#s-dopn').textContent = s.name; $('#s-dop').textContent = LX.czk(s.price);
     const sleva = LX.ucet.sleva(LX.cart.sum()), celkem = LX.czk(LX.cart.sum() - sleva + s.price);
-    $('#s-slevar').hidden = !sleva; $('#s-sleva').textContent = `−${LX.czk(sleva)}`; $('#s-nabidka').hidden = !!sleva;
+    $('#s-slevar').hidden = !sleva; $('#s-sleva').textContent = `−${LX.czk(sleva)}`; $('#s-nabidka').hidden = LX.ucet.prihlasen();
     $$('[data-celkem]').forEach(e => { e.textContent = celkem; });
     if (soucet.byl && soucet.byl !== celkem) $('#s-hlas').textContent = `Celkem ${celkem}`; // pro čtečky, při otevření stránky mlčí
     soucet.byl = celkem;

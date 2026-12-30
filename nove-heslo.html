@@ -70,7 +70,7 @@
           <div><p class="zprava" role="alert" tabindex="-1"></p><div class="akce"><button class="tl" type="submit">Poslat odkaz</button><a href="prihlaseni.html">Zpět na přihlášení</a></div></div>
         </form>
         <form id="nastavit" novalidate hidden>
-          <div class="pole-f"><div><label for="h-heslo">Nové heslo</label><div class="heslo"><input type="password" id="h-heslo" name="heslo" autocomplete="new-password" pattern=".{10,}" aria-describedby="h-heslo-n" maxlength="72" required data-chyba="Heslo musí mít aspoň 10 znaků."><button type="button" aria-label="Ukázat heslo">Ukázat</button></div><p class="pozn" id="h-heslo-n">Aspoň 10 znaků. Nejlepší je delší věta nebo heslo ze správce hesel.</p></div></div>
+          <div class="pole-f"><div id="stare" hidden><label for="h-stare">Dosavadní heslo</label><div class="heslo"><input type="password" id="h-stare" name="stare" autocomplete="current-password" maxlength="72" required data-chyba="Vyplňte dosavadní heslo."><button type="button" aria-label="Ukázat heslo">Ukázat</button></div></div><div><label for="h-heslo">Nové heslo</label><div class="heslo"><input type="password" id="h-heslo" name="heslo" autocomplete="new-password" pattern=".{10,}" aria-describedby="h-heslo-n" maxlength="72" required data-chyba="Heslo musí mít aspoň 10 znaků."><button type="button" aria-label="Ukázat heslo">Ukázat</button></div><p class="pozn" id="h-heslo-n">Aspoň 10 znaků. Nejlepší je delší věta nebo heslo ze správce hesel.</p></div></div>
           <div><p class="zprava" role="alert" tabindex="-1"></p><button class="tl" type="submit">Uložit nové heslo</button></div>
         </form>
         </div>

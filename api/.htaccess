@@ -1,0 +1,5 @@
+# Do prohlížeče smí jen ucet.php, uklid.php a kontrola.php
+<FilesMatch "^(nastaveni.*\.php|spolecne\.php|.*\.sql|.*\.log)$">
+Order Deny,Allow
+Deny from all
+</FilesMatch>
