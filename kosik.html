@@ -52,12 +52,14 @@
 </header>
 
 <main id="obsah" tabindex="-1">
+  <!-- stojí před obsahem, aby se z tlačítka Vrátit šlo klávesou Tab rovnou na košík -->
+  <div class="vratit" id="vratit"><p role="status" id="vratit-p"></p><button class="tl" type="button" aria-describedby="vratit-p" hidden>Vrátit</button></div>
   <section class="prazdno-s" data-g="malina" id="kosik-prazdny" hidden>
     <div class="obal prazdno">
       <div>
         <h1 tabindex="-1">Košík je zatím prázdný</h1>
-        <p class="uvodnik mezi">Na obrázku je Basket, otevřený košík s&nbsp;uchy. Všechny tři modely najdete v&nbsp;kolekci.</p>
-        <div class="akce"><a class="tl" href="kolekce.html">Vybrat pelíšek</a><a href="basket.html">Prohlédnout Basket</a></div>
+        <p class="uvodnik mezi">Vybrat můžete z&nbsp;pelíšků, přepravek, sedátek a&nbsp;podložek. Na obrázku je Basket, otevřený košík s&nbsp;uchy.</p>
+        <div class="akce"><a class="tl" href="index.html#vyrobky">Prohlédnout výrobky</a><a href="basket.html">Prohlédnout Basket</a></div>
       </div>
       <a class="pole-obr" href="basket.html" tabindex="-1" aria-hidden="true"><img src="img/basket-bezova.webp" srcset="img/basket-bezova-700.webp 700w, img/basket-bezova.webp 1400w" sizes="(max-width:599px) 340px, 600px" width="1400" height="1400" alt=""></a>
     </div>
@@ -83,15 +85,16 @@
               </div>
             </fieldset>
             <fieldset class="sada"><legend>Platba</legend><p><span class="doplnit">Způsoby platby doplníme po výběru platební služby.</span></p></fieldset>
-            <div>
-              <p>Odesláním potvrzujete, že jste si přečetli <a href="informace.html#podminky">obchodní podmínky</a> a&nbsp;informace o <a href="informace.html#udaje">osobních údajích</a>.</p>
-              <p class="celkem-r">Celkem <span data-celkem></span></p>
-              <button class="tl" type="submit">Objednat s&nbsp;povinností platby</button>
-            </div>
           </form>
           <div class="hotovo" id="objednano" data-g="safran" tabindex="-1" hidden><h2>Tohle je ukázka, nic se neodeslalo</h2><p>Objednávka nevznikla a&nbsp;nic neplatíte. Ve skutečném obchodě by tady bylo číslo objednávky a&nbsp;na e-mail by přišlo potvrzení.</p><button class="tl" type="button">Zpět k&nbsp;objednávce</button></div>
         </div>
         <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Na vrácení máte 14&nbsp;dnů od převzetí.</p><p><span class="doplnit">Sem přijde povinné oznámení EU o právech při vadě zboží.</span></p></aside>
+        <!-- tlačítko patří k formuláři přes form="objednavka"; souhrn je v pořadí stránky před ním -->
+        <div class="zaver" data-patri="objednavka">
+          <p>Odesláním potvrzujete, že jste si přečetli <a href="informace.html#podminky">obchodní podmínky</a> a&nbsp;informace o <a href="informace.html#udaje">osobních údajích</a>.</p>
+          <p class="celkem-r">Celkem <span data-celkem></span></p>
+          <button class="tl" type="submit" form="objednavka">Objednat s&nbsp;povinností platby</button>
+        </div>
       </div>
     </section>
   </div>
