@@ -201,6 +201,40 @@ $$('form[data-hotovo]').forEach(f => {
   $('button', h).addEventListener('click', () => { h.hidden = true; f.hidden = false; $('input', f).focus(); });
 });
 
+/* ---- animace při posouvání ---- */
+const uvod = $('.hraj .scena picture');
+if (uvod) {
+  // úvod dohrál, nebo ho zrušilo vypnutí pohybu v systému: pomocné vrstvy už nejsou potřeba
+  const uklid = () => { document.documentElement.classList.remove('hraj'); $$('.vrstva, .pad').forEach(o => o.remove()); };
+  Promise.all((uvod.getAnimations?.() ?? []).map(a => a.finished)).then(uklid, uklid);
+}
+if (!klid.matches && 'IntersectionObserver' in window) {
+  const zvirata = '.kocka, .foto svg', ozij = o => { o.classList.remove('zije'); void o.getBoundingClientRect(); o.classList.add('zije'); };
+  const prichod = new IntersectionObserver(z => z.forEach(({ isIntersecting, target: o }) => {
+    if (!isIntersecting) return;
+    prichod.unobserve(o);
+    if (o.matches(zvirata)) return ozij(o);
+    o.classList.replace('ceka', 'prisel');
+    // po dohrání třídu sundat, ať nepřekáží reakci na najetí myší a změnu barvy
+    setTimeout(() => o.classList.remove('prisel', 'vstup'), 1300);
+  }), { rootMargin: '0px 0px -40px' });
+  $$('.pole-obr, .strih h2, .fakta > div, .volba li, .proc-dira').forEach(o => {
+    // co je při otevření vidět, zůstane v klidu; skryté části (třeba prázdný košík) taky
+    if (!o.getClientRects().length || o.getBoundingClientRect().top < innerHeight) return;
+    if (!o.matches('.pole-obr')) { o.classList.add('vstup'); if (!o.matches('h2')) o.style.setProperty('--i', [...o.parentNode.children].indexOf(o)); }
+    o.classList.add('ceka'); prichod.observe(o);
+  });
+  $$(zvirata).forEach(o => { prichod.observe(o); o.addEventListener('mouseenter', () => ozij(o)); });
+}
+
+/* ---- obrázek z karty přejede na stránku výrobku (kde to prohlížeč umí) ---- */
+document.addEventListener('click', e => {
+  if (!e.target.closest('a')) return;
+  // odkaz mimo kartu jméno smaže, jinak by se po návratu zpět spároval obrázek jiného výrobku
+  const o = e.target.closest('[data-odkaz]') && $('[data-obr]', e.target.closest('.pole'));
+  $$('[data-obr], #det-img').forEach(x => { x.style.viewTransitionName = x === o ? 'vyrobek' : 'none'; });
+});
+
 // barevné přechody zapnout až po načtení, jinak by stránka při otevření přebarvila hlavičku
 requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('pripraveno')));
 })();
