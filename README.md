@@ -31,6 +31,7 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `vraceni-penez.html` | Vrácení peněz, formulář pro odstoupení od smlouvy |
 | `obchodni-podminky.html` | Obchodní podmínky |
 | `osobni-udaje.html` | Zásady ochrany osobních údajů |
+| `zakonna-zaruka.html` | Povinné oznámení EU o zákonné záruce |
 | `cookies.html` | Co web ukládá do prohlížeče a služby třetích stran |
 | `pristupnost.html` | Přístupnost webu |
 | `404.html` | Neexistující adresa |
@@ -38,6 +39,7 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `js/obchod.js` | Ceny, sklad, doprava a košík |
 | `js/web.js` | Ovládání stránek |
 | `js/souhlas.js` | Měření návštěvnosti a souhlas s ním, zatím vypnuté |
+| `pisma/` | Písma DynaPuff a Onest s licencí |
 | `img/` | Obrázky, varianta `-700` je pro mobil |
 
 - **Ceny** měňte v `js/obchod.js`, na stránkách se přepíšou samy. Ceny přepravky, sedátka a podložky jsou zatím ukázkové.
@@ -55,7 +57,6 @@ Když přidáte jinou službu (mapa, video, chat, platby), dopište ji do `cooki
 - Nahradit vizualizace fotografiemi skutečných výrobků.
 - Nechat právní texty zkontrolovat právníkem. Jsou psané podle pravidel platných od 1. 1. 2027.
 - Odstoupení od smlouvy musí skutečně odejít a zákazník musí hned dostat e-mail s jeho zněním, datem a časem.
-- Vložit oficiální oznámení EU o zákonné záruce (nařízení 2025/1960), beze změn a s odkazem.
+- Oznámení EU o zákonné záruce (`img/zakonna-zaruka-eu.svg`) přidat i do potvrzovacího e-mailu. Soubor pochází od Evropské komise a nesmí se upravovat.
 - Přenést vzhled do e-shopové platformy, která umí objednávky a platby. GitHub Pages podle svých podmínek není určený k provozu skutečného e-shopu.
 - Smazat z hlavičky stránek řádek `noindex`, aby web našly vyhledávače, a z těla proužek „Ukázka e-shopu“.
-- Písma se načítají z Google Fonts. Pro ostrý provoz je lepší mít je uložená přímo na webu.

@@ -21,9 +21,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wdth,wght@75..100,400..700&family=Onest:wght@400;500;600;700&display=swap">
+<link rel="preload" href="pisma/dynapuff.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pisma/dynapuff-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pisma/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pisma/onest-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styl.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="js/obchod.js" defer></script>
@@ -90,7 +91,7 @@
           <div class="hotovo" id="objednano" data-g="safran" tabindex="-1" hidden><h2>Tohle je ukázka, nic se neodeslalo</h2><p>Objednávka nevznikla a&nbsp;nic neplatíte. Ve skutečném obchodě by tady bylo číslo objednávky a&nbsp;na e-mail by přišlo potvrzení.</p><button class="tl" type="button">Zpět k&nbsp;objednávce</button></div>
         </div>
         <p class="sr" role="status" id="s-hlas"></p>
-        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Do 14 dnů od převzetí můžete <a href="vraceni-penez.html">odstoupit od smlouvy</a> bez udání důvodu. Zpáteční dopravu pak platíte vy.</p><p><span class="doplnit">Sem přijde povinné oznámení EU o právech při vadě zboží.</span></p></aside>
+        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Do 14 dnů od převzetí můžete <a href="vraceni-penez.html">odstoupit od smlouvy</a> bez udání důvodu. Zpáteční dopravu pak platíte vy.</p><p><a href="zakonna-zaruka.html">Oznámení EU o&nbsp;zákonné záruce</a></p></aside>
         <!-- tlačítko patří k formuláři přes form="objednavka"; souhrn je v pořadí stránky před ním -->
         <div class="zaver" data-patri="objednavka">
           <div><label class="souhlas-r"><input type="checkbox" id="o-podminky" form="objednavka" required autocomplete="off" data-chyba="Bez souhlasu s obchodními podmínkami objednat nejde."><span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami<span class="sr"> (otevře se v nové záložce)</span></a>.</span></label></div>
@@ -120,6 +121,7 @@
         <li><a href="vraceni-penez.html#odstoupit"><strong>Odstoupit od smlouvy</strong></a></li>
         <li><a href="vraceni-penez.html">Vrácení peněz</a></li>
         <li><a href="informace.html#reklamace">Reklamace</a></li>
+        <li><a href="zakonna-zaruka.html">Zákonná záruka</a></li>
       </ul></div>
       <div><h2>Pravidla</h2><ul>
         <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
