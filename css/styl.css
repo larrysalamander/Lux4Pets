@@ -72,7 +72,13 @@ a:hover{text-decoration-thickness:4px}
 .skok:focus{top:8px}
 header{position:sticky;top:0;z-index:20}
 .lista{display:flex;align-items:center;gap:8px clamp(14px,2.4vw,36px);min-height:76px}
-.logo{font:700 1.72rem/1 var(--nadpis);font-stretch:84%;letter-spacing:-.02em;text-decoration:none;margin-right:auto;padding:10px 0;white-space:nowrap}
+.logo{display:flex;align-items:center;min-height:48px;margin-right:auto}
+.logo svg{width:clamp(112px,100vw - 205px,190px);height:auto}
+.pripraveno .logo path{transition:fill .35s}
+/* logo se přizpůsobí barvě hlavičky */
+[data-g=malina] .lg-napis,[data-g=svestka] .lg-napis{fill:#fdecec}
+[data-g=malina] .lg-ctyri,[data-g=svestka] .lg-ctyri{fill:var(--safran)}
+[data-g=svestka] .lg-pelech{fill:var(--malina)}
 #menu ul{display:flex;gap:clamp(12px,2.2vw,32px)}
 #menu a{display:flex;align-items:center;min-height:46px;font-weight:600;text-decoration:none;white-space:nowrap}
 #menu a:hover,#menu a[aria-current]{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.35em}
