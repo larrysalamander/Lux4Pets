@@ -28,6 +28,7 @@
 <script>document.documentElement.classList.add('js')</script>
 <script src="js/obchod.js" defer></script>
 <script src="js/web.js" defer></script>
+<script src="js/souhlas.js" defer></script>
 </head>
 <body>
 <a class="tl skok" href="#obsah" data-g="svestka">Přeskočit na obsah</a>
@@ -76,7 +77,7 @@
               <div class="pole-f">
                 <div><label for="o-jmeno">Jméno a&nbsp;příjmení</label><input type="text" id="o-jmeno" autocomplete="name" required data-chyba="Vyplňte jméno a příjmení."></div>
                 <div class="pul"><label for="o-mail">E-mail</label><input type="email" id="o-mail" autocomplete="email" required data-chyba="Vyplňte e-mail ve tvaru jana@example.cz."></div>
-                <div class="pul"><label for="o-tel">Telefon</label><input type="tel" id="o-tel" autocomplete="tel" pattern="[+]?([\s\-]*\d){9,14}\s*" required data-chyba="Vyplňte telefon, aspoň devět číslic."></div>
+                <div class="pul"><label for="o-tel">Telefon <small>(pro dopravce)</small></label><input type="tel" id="o-tel" autocomplete="tel" pattern="[+]?([\s\-]*\d){9,14}\s*" required data-chyba="Vyplňte telefon, aspoň devět číslic."></div>
                 <div data-dop="box"><label for="o-misto">Město nebo PSČ výdejního místa</label><input type="text" id="o-misto" required data-chyba="Napište město nebo PSČ."><p class="odstup"><span class="doplnit">Mapu výdejních míst napojíme podle dopravce.</span></p></div>
                 <div data-dop="kuryr" hidden><label for="o-ulice">Ulice a&nbsp;číslo</label><input type="text" id="o-ulice" autocomplete="address-line1" required data-chyba="Vyplňte ulici a číslo."></div>
                 <div class="dvet" data-dop="kuryr" hidden><label for="o-mesto">Město</label><input type="text" id="o-mesto" autocomplete="address-level2" required data-chyba="Vyplňte město."></div>
@@ -88,12 +89,14 @@
           </form>
           <div class="hotovo" id="objednano" data-g="safran" tabindex="-1" hidden><h2>Tohle je ukázka, nic se neodeslalo</h2><p>Objednávka nevznikla a&nbsp;nic neplatíte. Ve skutečném obchodě by tady bylo číslo objednávky a&nbsp;na e-mail by přišlo potvrzení.</p><button class="tl" type="button">Zpět k&nbsp;objednávce</button></div>
         </div>
-        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Na vrácení máte 14&nbsp;dnů od převzetí.</p><p><span class="doplnit">Sem přijde povinné oznámení EU o právech při vadě zboží.</span></p></aside>
+        <p class="sr" role="status" id="s-hlas"></p>
+        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Do 14 dnů od převzetí můžete <a href="vraceni-penez.html">odstoupit od smlouvy</a> bez udání důvodu. Zpáteční dopravu pak platíte vy.</p><p><span class="doplnit">Sem přijde povinné oznámení EU o právech při vadě zboží.</span></p></aside>
         <!-- tlačítko patří k formuláři přes form="objednavka"; souhrn je v pořadí stránky před ním -->
         <div class="zaver" data-patri="objednavka">
-          <p>Odesláním potvrzujete, že jste si přečetli <a href="informace.html#podminky">obchodní podmínky</a> a&nbsp;informace o <a href="informace.html#udaje">osobních údajích</a>.</p>
+          <div><label class="souhlas-r"><input type="checkbox" id="o-podminky" form="objednavka" required autocomplete="off" data-chyba="Bez souhlasu s obchodními podmínkami objednat nejde."><span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami<span class="sr"> (otevře se v nové záložce)</span></a>.</span></label></div>
+          <p class="pozn">Údaje použijeme k&nbsp;vyřízení objednávky, případné reklamace a&nbsp;k vedení účetnictví. Víc v&nbsp;<a href="osobni-udaje.html">zásadách ochrany osobních údajů</a>.</p>
           <p class="celkem-r">Celkem <span data-celkem></span></p>
-          <button class="tl" type="submit" form="objednavka">Objednat s&nbsp;povinností platby</button>
+          <button class="tl" type="submit" form="objednavka">Objednávka zavazující k&nbsp;platbě</button>
         </div>
       </div>
     </section>
@@ -114,10 +117,15 @@
       </ul></div>
       <div><h2>Nákup</h2><ul>
         <li><a href="informace.html#doprava">Doprava a&nbsp;platba</a></li>
-        <li><a href="informace.html#vraceni"><strong>Odstoupit od smlouvy</strong></a></li>
+        <li><a href="vraceni-penez.html#odstoupit"><strong>Odstoupit od smlouvy</strong></a></li>
+        <li><a href="vraceni-penez.html">Vrácení peněz</a></li>
         <li><a href="informace.html#reklamace">Reklamace</a></li>
-        <li><a href="informace.html#podminky">Obchodní podmínky</a></li>
-        <li><a href="informace.html#udaje">Osobní údaje</a></li>
+      </ul></div>
+      <div><h2>Pravidla</h2><ul>
+        <li><a href="obchodni-podminky.html">Obchodní podmínky</a></li>
+        <li><a href="osobni-udaje.html">Osobní údaje</a></li>
+        <li><a href="cookies.html">Cookies</a></li>
+        <li><a href="pristupnost.html">Přístupnost</a></li>
       </ul></div>
       <div><h2>Poradíme</h2><ul>
         <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>

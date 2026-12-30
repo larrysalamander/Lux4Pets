@@ -27,21 +27,35 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `kosik.html` | Košík a objednávka |
 | `velikosti-a-pece.html` | Velikosti a péče |
 | `pro-obchody.html` | Velkoobchod |
-| `informace.html` | Doprava, vrácení, reklamace, podmínky |
+| `informace.html` | Doprava, reklamace, bezpečnost výrobků a rozcestník k pravidlům |
+| `vraceni-penez.html` | Vrácení peněz, formulář pro odstoupení od smlouvy |
+| `obchodni-podminky.html` | Obchodní podmínky |
+| `osobni-udaje.html` | Zásady ochrany osobních údajů |
+| `cookies.html` | Co web ukládá do prohlížeče a služby třetích stran |
+| `pristupnost.html` | Přístupnost webu |
 | `404.html` | Neexistující adresa |
 | `css/styl.css` | Vzhled, barvy a písma jsou hned nahoře |
 | `js/obchod.js` | Ceny, sklad, doprava a košík |
 | `js/web.js` | Ovládání stránek |
+| `js/souhlas.js` | Měření návštěvnosti a souhlas s ním, zatím vypnuté |
 | `img/` | Obrázky, varianta `-700` je pro mobil |
 
 - **Ceny** měňte v `js/obchod.js`, na stránkách se přepíšou samy. Ceny přepravky, sedátka a podložky jsou zatím ukázkové.
 - **Texty** měňte přímo v souborech `.html`. Hlavička a patička jsou v každém souboru zvlášť, úpravu je potřeba udělat všude.
 
+## Měření návštěvnosti
+
+Měření je vypnuté, proto web nepotřebuje lištu s cookies. Zapnete ho v `js/souhlas.js`: do řádku `const MERENI = '';` vložte ID z Google Analytics 4 (začíná `G-`). Lišta se souhlasem i texty na stránkách Cookies a Osobní údaje se pak objeví samy a bez souhlasu se nic nenačte. V Google Analytics nastavte uchování dat nejvýš na 14 měsíců, tak to stojí v zásadách.
+
+Když přidáte jinou službu (mapa, video, chat, platby), dopište ji do `cookies.html` a `osobni-udaje.html`. Pokud ukládá něco, co není nezbytné, smí se spustit až po souhlasu.
+
 ## Než z ukázky bude skutečný obchod
 
 - Doplnit všechna místa v čárkovaném rámečku: rozměry, složení, kontakty, IČO, platby a dopravu. Doprava a stav skladu jsou ukázkové.
 - Nahradit vizualizace fotografiemi skutečných výrobků.
-- Nechat právní texty zkontrolovat právníkem.
+- Nechat právní texty zkontrolovat právníkem. Jsou psané podle pravidel platných od 1. 1. 2027.
+- Odstoupení od smlouvy musí skutečně odejít a zákazník musí hned dostat e-mail s jeho zněním, datem a časem.
+- Vložit oficiální oznámení EU o zákonné záruce (nařízení 2025/1960), beze změn a s odkazem.
 - Přenést vzhled do e-shopové platformy, která umí objednávky a platby. GitHub Pages podle svých podmínek není určený k provozu skutečného e-shopu.
 - Smazat z hlavičky stránek řádek `noindex`, aby web našly vyhledávače, a z těla proužek „Ukázka e-shopu“.
 - Písma se načítají z Google Fonts. Pro ostrý provoz je lepší mít je uložená přímo na webu.

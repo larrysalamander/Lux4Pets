@@ -19,6 +19,7 @@ const zavri = () => prepni(false);
 menuTl.addEventListener('click', () => prepni(!menu.classList.contains('otevreno')));
 addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('otevreno')) { zavri(); menuTl.focus(); } });
 document.addEventListener('click', e => { if (!e.target.closest('header') || e.target.closest('#menu a')) zavri(); });
+hlavicka.addEventListener('focusout', e => { if (e.relatedTarget && !hlavicka.contains(e.relatedTarget)) zavri(); }); // jinak by menu zakrylo další prvky
 addEventListener('pagehide', zavri);
 
 /* ---- barvy výrobků ---- */
@@ -138,7 +139,10 @@ if (polozky) {
     const s = LX.shipping.find(x => x.id === doprava);
     $('#s-ks').textContent = LX.kusy(LX.cart.count()); $('#s-zbozi').textContent = LX.czk(LX.cart.sum());
     $('#s-dopn').textContent = s.name; $('#s-dop').textContent = LX.czk(s.price);
-    $$('[data-celkem]').forEach(e => { e.textContent = LX.czk(LX.cart.sum() + s.price); });
+    const celkem = LX.czk(LX.cart.sum() + s.price);
+    $$('[data-celkem]').forEach(e => { e.textContent = celkem; });
+    if (soucet.byl && soucet.byl !== celkem) $('#s-hlas').textContent = `Celkem ${celkem}`; // pro čtečky, při otevření stránky mlčí
+    soucet.byl = celkem;
     $$('[data-dop]').forEach(e => { e.hidden = e.dataset.dop !== doprava; });
   };
   $('#doprava').innerHTML = LX.shipping.map(s => `<label><input type="radio" name="doprava" value="${s.id}" autocomplete="off"${s.id === doprava ? ' checked' : ''}><span>${s.name}</span><span>${LX.czk(s.price)}</span></label>`).join('');
@@ -203,11 +207,11 @@ if (polozky) {
 /* ---- formuláře: UKÁZKA, nic se neodesílá ---- */
 function zkontroluj(f) {
   let prvni = null;
-  $$('input[required]', f).forEach(i => {
+  [...f.elements].filter(i => i.required).forEach(i => { // i pole, která k formuláři patří jen přes form="…"
     if (i.closest('[hidden]')) return;
-    const v = i.value.trim(), ok = v && (i.type !== 'email' || /^\S+@\S+\.\S+$/.test(v)) && (!i.pattern || new RegExp(`^(?:${i.pattern})$`).test(v));
+    const v = i.type === 'checkbox' ? i.checked && 'ano' : i.value.trim(), ok = v && (i.type !== 'email' || /^\S+@\S+\.\S+$/.test(v)) && (!i.pattern || new RegExp(`^(?:${i.pattern})$`).test(v));
     let c = $(`#${i.id}-ch`);
-    if (!c) { c = document.createElement('p'); c.className = 'chyba'; c.id = `${i.id}-ch`; i.after(c); i.setAttribute('aria-describedby', c.id); }
+    if (!c) { c = document.createElement('p'); c.className = 'chyba'; c.id = `${i.id}-ch`; (i.closest('.souhlas-r') ?? i).after(c); i.setAttribute('aria-describedby', c.id); }
     c.textContent = ok ? '' : i.dataset.chyba;
     if (ok) i.removeAttribute('aria-invalid'); else { i.setAttribute('aria-invalid', 'true'); prvni ??= i; }
   });
@@ -222,7 +226,7 @@ $$('form[data-hotovo]').forEach(f => {
     if (!zkontroluj(f)) return;
     ukaz(true); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' });
   });
-  f.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); $(`#${e.target.id}-ch`).textContent = ''; } });
+  document.addEventListener('input', e => { if (e.target.form === f && e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); $(`#${e.target.id}-ch`).textContent = ''; } });
   $('button', h).addEventListener('click', () => { ukaz(false); $('input', f).focus(); });
 });
 
@@ -244,8 +248,8 @@ if (!klid.matches && 'IntersectionObserver' in window) {
     setTimeout(() => o.classList.remove('prisel', 'vstup'), 1300);
   }), { rootMargin: '0px 0px -40px' });
   $$('.pole-obr, .strih h2, .fakta > div, .volba li, .proc-dira').forEach(o => {
-    // co je při otevření vidět, zůstane v klidu; skryté části (třeba prázdný košík) taky
-    if (!o.getClientRects().length || o.getBoundingClientRect().top < innerHeight) return;
+    // co je při otevření vidět, zůstane v klidu; skryté části (třeba prázdný košík) a stránky ke čtení taky
+    if (o.closest('.info') || !o.getClientRects().length || o.getBoundingClientRect().top < innerHeight) return;
     if (!o.matches('.pole-obr')) { o.classList.add('vstup'); if (!o.matches('h2')) o.style.setProperty('--i', [...o.parentNode.children].indexOf(o)); }
     o.classList.add('ceka'); prichod.observe(o);
   });

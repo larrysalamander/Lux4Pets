@@ -39,14 +39,18 @@ window.LX = (() => {
   const kusy = n => n + '\u00a0' + (n === 1 ? 'kus' : n >= 2 && n <= 4 ? 'kusy' : 'kusů');
 
   /* ---- košík: ukládá se jen v prohlížeči návštěvníka ---- */
-  const KEY = 'lux4pets-kosik';
+  const KEY = 'lux4pets-kosik', PLATI = 30 * 864e5; // košík se po 30 dnech beze změny smaže; dobu uvádí i cookies.html
   let items = [];
 
   // uložený košík se vždy znovu ověří proti nabídce a skladu
   const load = () => {
     const out = [], left = Object.fromEntries(products.map(p => [p.id, p.stock]));
     try {
-      const raw = JSON.parse(localStorage.getItem(KEY));
+      const ulozeno = JSON.parse(localStorage.getItem(KEY));
+      if (ulozeno?.kdy && Date.now() - ulozeno.kdy > PLATI) { localStorage.removeItem(KEY); return out; }
+      // starší podoba byla jen seznam bez data: od teď jí běží 30 dnů
+      if (Array.isArray(ulozeno)) localStorage.setItem(KEY, JSON.stringify({ kdy: Date.now(), items: ulozeno }));
+      const raw = ulozeno?.items ?? ulozeno;
       for (const i of Array.isArray(raw) ? raw : []) {
         if (!i || !product(i.id) || !product(i.id).colors.includes(i.color) || !Number.isInteger(i.qty)) continue;
         if (out.some(o => o.id === i.id && o.color === i.color)) continue;
@@ -62,7 +66,7 @@ window.LX = (() => {
   const oznam = () => subs.forEach(f => f());
   let neulozeno = false; // prohlížeč zápis odmítl: platí košík v paměti, starý uložený ho nesmí přepsat
   const nacti = () => { if (!neulozeno) items = load(); };
-  const changed = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); neulozeno = false; } catch { neulozeno = true; } oznam(); };
+  const changed = () => { try { localStorage.setItem(KEY, JSON.stringify({ kdy: Date.now(), items })); neulozeno = false; } catch { neulozeno = true; } oznam(); };
   const obnov = () => { nacti(); oznam(); };
   addEventListener('storage', e => { if (e.key === KEY || e.key === null) obnov(); }); // změna v jiné záložce
   addEventListener('pageshow', e => { if (e.persisted) obnov(); });                    // návrat tlačítkem Zpět
