@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/styl.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="js/obchod.js" defer></script>
+<script src="js/ucet.js" defer></script>
 <script src="js/web.js" defer></script>
 <script src="js/souhlas.js" defer></script>
 </head>
@@ -47,6 +48,7 @@
         <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>
         <li><a href="pro-obchody.html">Pro obchody</a></li>
         <li><a href="informace.html">Informace</a></li>
+        <li><a href="prihlaseni.html" data-ucet-odkaz>Účet</a></li>
       </ul>
     </nav>
     <a class="kos" href="kosik.html" aria-current="page" id="kos"><span>Košík</span><span class="vchod" id="pocet" aria-hidden="true">0</span></a>
@@ -69,6 +71,7 @@
   <div id="kosik-plny" hidden>
     <section class="hlava" data-g="ruzova"><div class="obal"><h1 tabindex="-1">Košík</h1></div></section>
     <section class="strih b" data-g="bila">
+      <div class="obal"><p class="hlaska" id="hlaska" role="status" hidden></p></div>
       <div class="obal kosik-r">
         <div>
           <ul id="polozky" aria-label="Položky v košíku"></ul>
@@ -91,7 +94,7 @@
           <div class="hotovo" id="objednano" data-g="safran" tabindex="-1" hidden><h2>Tohle je ukázka, nic se neodeslalo</h2><p>Objednávka nevznikla a&nbsp;nic neplatíte. Ve skutečném obchodě by tady bylo číslo objednávky a&nbsp;na e-mail by přišlo potvrzení.</p><button class="tl" type="button">Zpět k&nbsp;objednávce</button></div>
         </div>
         <p class="sr" role="status" id="s-hlas"></p>
-        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p>Ceny jsou včetně DPH. Do 14 dnů od převzetí můžete <a href="vraceni-penez.html">odstoupit od smlouvy</a> bez udání důvodu. Zpáteční dopravu pak platíte vy.</p><p><a href="zakonna-zaruka.html">Oznámení EU o&nbsp;zákonné záruce</a></p></aside>
+        <aside class="souhrn" data-g="safran" aria-label="Souhrn"><h2>Souhrn</h2><dl><div><dt>Zboží (<span id="s-ks"></span>)</dt><dd id="s-zbozi"></dd></div><div id="s-slevar" hidden><dt>Sleva za registraci</dt><dd id="s-sleva"></dd></div><div><dt id="s-dopn"></dt><dd id="s-dop"></dd></div><div class="celkem"><dt>Celkem</dt><dd data-celkem></dd></div></dl><p id="s-nabidka">S&nbsp;účtem máte na první nákup slevu <span data-sleva>10&nbsp;%</span>. <a href="registrace.html?zpet=kosik">Zaregistrovat se</a>, nebo <a href="prihlaseni.html?zpet=kosik">se přihlásit</a>.</p><p>Ceny jsou včetně DPH. Do 14 dnů od převzetí můžete <a href="vraceni-penez.html">odstoupit od smlouvy</a> bez udání důvodu. Zpáteční dopravu pak platíte vy.</p><p><a href="zakonna-zaruka.html">Oznámení EU o&nbsp;zákonné záruce</a></p></aside>
         <!-- tlačítko patří k formuláři přes form="objednavka"; souhrn je v pořadí stránky před ním -->
         <div class="zaver" data-patri="objednavka">
           <div><label class="souhlas-r"><input type="checkbox" id="o-podminky" form="objednavka" required autocomplete="off" data-chyba="Bez souhlasu s obchodními podmínkami objednat nejde."><span>Souhlasím s&nbsp;<a href="obchodni-podminky.html" target="_blank">obchodními podmínkami<span class="sr"> (otevře se v nové záložce)</span></a>.</span></label></div>

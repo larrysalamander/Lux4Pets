@@ -31,6 +31,9 @@ window.LX = (() => {
     { id: 'kuryr', name: 'Kurýr na adresu', price: 129 }
   ];
 
+  // sleva v % za registraci, na první objednávku; podmínky slevy jsou v obchodni-podminky.html
+  const sleva = 10;
+
   const product = id => products.find(p => p.id === id);
   const img = (id, color) => `img/${id}-${color}.webp`;
   const imgMale = (id, color) => `img/${id}-${color}-700.webp`;
@@ -100,5 +103,5 @@ window.LX = (() => {
     onChange(f) { subs.push(f); f(); }
   };
 
-  return { colors, products, product, shipping, img, imgMale, url, czk, kusy, cart };
+  return { colors, products, product, shipping, sleva, img, imgMale, url, czk, kusy, cart };
 })();

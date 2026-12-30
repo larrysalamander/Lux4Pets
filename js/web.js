@@ -139,7 +139,8 @@ if (polozky) {
     const s = LX.shipping.find(x => x.id === doprava);
     $('#s-ks').textContent = LX.kusy(LX.cart.count()); $('#s-zbozi').textContent = LX.czk(LX.cart.sum());
     $('#s-dopn').textContent = s.name; $('#s-dop').textContent = LX.czk(s.price);
-    const celkem = LX.czk(LX.cart.sum() + s.price);
+    const sleva = LX.ucet.sleva(LX.cart.sum()), celkem = LX.czk(LX.cart.sum() - sleva + s.price);
+    $('#s-slevar').hidden = !sleva; $('#s-sleva').textContent = `−${LX.czk(sleva)}`; $('#s-nabidka').hidden = !!sleva;
     $$('[data-celkem]').forEach(e => { e.textContent = celkem; });
     if (soucet.byl && soucet.byl !== celkem) $('#s-hlas').textContent = `Celkem ${celkem}`; // pro čtečky, při otevření stránky mlčí
     soucet.byl = celkem;
@@ -205,19 +206,32 @@ if (polozky) {
 }
 
 /* ---- formuláře: UKÁZKA, nic se neodesílá ---- */
+/** Ukáže chybu pod polem a přidá ji k jeho popisu; prázdný text chybu zruší. */
+LX.chybaPole = (i, text) => {
+  let c = $(`#${i.id}-ch`);
+  if (!c) { c = document.createElement('p'); c.className = 'chyba'; c.id = `${i.id}-ch`; (i.closest('.souhlas-r, .heslo') ?? i).after(c); i.setAttribute('aria-describedby', `${c.id} ${i.getAttribute('aria-describedby') ?? ''}`.trim()); }
+  c.textContent = text;
+  if (text) i.setAttribute('aria-invalid', 'true'); else i.removeAttribute('aria-invalid');
+};
 function zkontroluj(f) {
   let prvni = null;
-  [...f.elements].filter(i => i.required).forEach(i => { // i pole, která k formuláři patří jen přes form="…"
+  [...f.elements].filter(i => i.required || i.type === 'date').forEach(i => { // i pole, která k formuláři patří jen přes form="…"
     if (i.closest('[hidden]')) return;
+    if (i.type === 'date') { // nepovinné, ale napůl vyplněné nebo budoucí datum by se tiše ztratilo
+      LX.chybaPole(i, i.validity.valid ? '' : 'Zadejte skutečné datum, které už bylo, nebo pole nechte prázdné.');
+      if (!i.validity.valid) prvni ??= i;
+      return;
+    }
     const v = i.type === 'checkbox' ? i.checked && 'ano' : i.value.trim(), ok = v && (i.type !== 'email' || /^\S+@\S+\.\S+$/.test(v)) && (!i.pattern || new RegExp(`^(?:${i.pattern})$`).test(v));
-    let c = $(`#${i.id}-ch`);
-    if (!c) { c = document.createElement('p'); c.className = 'chyba'; c.id = `${i.id}-ch`; (i.closest('.souhlas-r') ?? i).after(c); i.setAttribute('aria-describedby', c.id); }
-    c.textContent = ok ? '' : i.dataset.chyba;
-    if (ok) i.removeAttribute('aria-invalid'); else { i.setAttribute('aria-invalid', 'true'); prvni ??= i; }
+    LX.chybaPole(i, ok ? '' : i.dataset.chyba);
+    if (!ok) prvni ??= i;
   });
   prvni?.focus();
   return !prvni;
 }
+LX.zkontroluj = zkontroluj; // používá i ucet.js
+// chyba zmizí, jakmile návštěvník pole opraví
+document.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid')) LX.chybaPole(e.target, ''); });
 $$('form[data-hotovo]').forEach(f => {
   const h = $(`#${f.dataset.hotovo}`), k = $(`[data-patri="${f.id}"]`); // k = část formuláře, která na stránce stojí mimo něj
   const ukaz = hotovo => { f.hidden = hotovo; h.hidden = !hotovo; if (k) k.hidden = hotovo; };
@@ -226,7 +240,6 @@ $$('form[data-hotovo]').forEach(f => {
     if (!zkontroluj(f)) return;
     ukaz(true); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' });
   });
-  document.addEventListener('input', e => { if (e.target.form === f && e.target.getAttribute('aria-invalid')) { e.target.removeAttribute('aria-invalid'); $(`#${e.target.id}-ch`).textContent = ''; } });
   $('button', h).addEventListener('click', () => { ukaz(false); $('input', f).focus(); });
 });
 

@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="css/styl.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="js/obchod.js" defer></script>
+<script src="js/ucet.js" defer></script>
 <script src="js/web.js" defer></script>
 <script src="js/souhlas.js" defer></script>
 </head>
@@ -48,6 +49,7 @@
         <li><a href="velikosti-a-pece.html">Velikosti a&nbsp;péče</a></li>
         <li><a href="pro-obchody.html">Pro obchody</a></li>
         <li><a href="informace.html">Informace</a></li>
+        <li><a href="prihlaseni.html" data-ucet-odkaz>Účet</a></li>
       </ul>
     </nav>
     <a class="kos" href="kosik.html" id="kos"><span>Košík</span><span class="vchod" id="pocet" aria-hidden="true">0</span></a>
@@ -69,7 +71,7 @@
         <li><a class="text-tl" href="#vzor">Vzorový formulář</a></li>
       </ul></nav>
       <div>
-        <p class="stav-webu">Web je zatím ukázka. Formuláře nic neodesílají a&nbsp;žádná smlouva nevzniká. Text popisuje, jak to bude po spuštění obchodu.</p>
+        <p class="stav-webu">Web je zatím ukázka. Objednávky ani odstoupení se neodesílají a&nbsp;žádná kupní smlouva nevzniká. Text popisuje, jak to bude po spuštění obchodu.</p>
         <section id="postup"><h2>Jak zboží vrátit</h2><ol class="cisla"><li><strong>Dejte nám vědět.</strong> Do 14 dnů od převzetí vyplňte formulář níže, nebo nám napište e-mail či dopis. Důvod psát nemusíte.</li><li><strong>Pošlete zboží.</strong> Máte na to 14 dnů od odstoupení. Dobře ho zabalte, původní krabice není podmínka.</li><li><strong>Dostanete peníze.</strong> Vrátíme je do 14 dnů od odstoupení. Můžeme ale počkat, dokud zboží nedostaneme nebo dokud neprokážete, že jste ho odeslali.</li></ol><p><span class="doplnit">Adresu pro vrácení zboží doplníme.</span></p></section>
         <section id="odstoupit"><h2>Odstoupit od smlouvy online</h2><p>Vyplňte údaje a&nbsp;odstoupení potvrďte. Důvod po vás nechceme. Hned vám přijde e-mail s&nbsp;jeho zněním, datem a&nbsp;časem odeslání.</p>
           <form class="odstup-v" id="odstoupeni-f" data-hotovo="odstoupeno" novalidate><fieldset class="sada"><legend>Vaše údaje</legend><div class="pole-f">
@@ -79,7 +81,7 @@
             <div><label for="s-co">Co vracíte <small>(nepovinné, prázdné pole znamená celou objednávku)</small></label><input type="text" id="s-co" autocomplete="off"></div>
           </div></fieldset><div><p class="pozn">Údaje použijeme jen k&nbsp;vyřízení odstoupení. Víc v&nbsp;<a href="osobni-udaje.html">zásadách ochrany osobních údajů</a>.</p><button class="tl" type="submit">Potvrdit odstoupení od smlouvy</button></div></form>
           <div class="hotovo" id="odstoupeno" data-g="safran" tabindex="-1" hidden><h3>Tohle je ukázka, nic se neodeslalo</h3><p>Ve skutečném obchodě vám hned přijde e-mail se zněním odstoupení, datem a&nbsp;časem.</p><button class="tl" type="button">Zpět k&nbsp;formuláři</button></div></section>
-        <section id="kolik"><h2>Kolik peněz dostanete</h2><ul><li>Celou cenu zboží.</li><li>Cenu dopravy k&nbsp;vám ve výši nejlevnějšího způsobu, který jsme nabízeli. Když jste si vybrali dražší, rozdíl nevracíme.</li><li>Když vrátíte jen část objednávky, vrátíme cenu vrácených kusů.</li></ul><p>Zpáteční dopravu při odstoupení bez důvodu platíte vy. U&nbsp;oprávněné reklamace ji hradíme my.</p><p>Za vrácení si neúčtujeme žádný poplatek.</p></section>
+        <section id="kolik"><h2>Kolik peněz dostanete</h2><ul><li>Celou částku, kterou jste za zboží zaplatili, tedy cenu po slevě.</li><li>Cenu dopravy k&nbsp;vám ve výši nejlevnějšího způsobu, který jsme nabízeli. Když jste si vybrali dražší, rozdíl nevracíme.</li><li>Když vrátíte jen část objednávky, vrátíme cenu vrácených kusů po slevě. Na kusech, které si necháte, vám sleva zůstane.</li></ul><p>Zpáteční dopravu při odstoupení bez důvodu platíte vy. U&nbsp;oprávněné reklamace ji hradíme my.</p><p>Za vrácení si neúčtujeme žádný poplatek.</p></section>
         <section id="stav"><h2>V&nbsp;jakém stavu zboží vrátit</h2><p>Doma si zboží můžete prohlédnout a&nbsp;vyzkoušet podobně jako v&nbsp;obchodě. Pelíšek klidně postavte na místo a&nbsp;nechte zvíře, aby si ho očichalo.</p><p>Když je zboží po vrácení špinavé, od chlupů nebo poškozené víc, než je k&nbsp;vyzkoušení potřeba, můžeme vrácenou částku snížit o&nbsp;to, o&nbsp;kolik kleslo na hodnotě. Snížení vám vždy vysvětlíme.</p></section>
         <section id="vyjimky"><h2>Kdy vrátit nejde</h2><p>Bez udání důvodu nejde vrátit zboží vyrobené na míru podle vašeho přání. Výběr z&nbsp;nabízených barev a&nbsp;velikostí výroba na míru není.</p><p>Na vadné zboží se tohle omezení nevztahuje. Reklamovat můžete i&nbsp;věc na míru.</p></section>
         <section id="vada"><h2>Peníze zpět kvůli vadě</h2><p>Když je zboží vadné, platí jiná pravidla a&nbsp;delší lhůty. Najdete je v <a href="obchodni-podminky.html#vady">části o&nbsp;vadách a&nbsp;reklamaci</a>.</p></section>

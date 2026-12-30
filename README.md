@@ -25,6 +25,7 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `cave.html`, `nook.html`, `basket.html` | Plstěné pelíšky |
 | `prepravka.html`, `sedatko.html`, `podlozka.html` | Přepravka, sedátko s pelíškem, pratelná podložka |
 | `kosik.html` | Košík a objednávka |
+| `registrace.html`, `prihlaseni.html`, `nove-heslo.html`, `ucet.html` | Registrace, přihlášení, nové heslo a účet |
 | `velikosti-a-pece.html` | Velikosti a péče |
 | `pro-obchody.html` | Velkoobchod |
 | `informace.html` | Doprava, reklamace, bezpečnost výrobků a rozcestník k pravidlům |
@@ -38,12 +39,35 @@ Kdyby se změnila adresa webu, přepište ji i v souborech `.html` u značky `og
 | `css/styl.css` | Vzhled, barvy a písma jsou hned nahoře |
 | `js/obchod.js` | Ceny, sklad, doprava a košík |
 | `js/web.js` | Ovládání stránek |
+| `js/ucet.js` | Účty, ochrana proti robotům a okno se slevou |
+| `ucty.sql` | Jednorázové nastavení databáze účtů |
 | `js/souhlas.js` | Měření návštěvnosti a souhlas s ním, zatím vypnuté |
 | `pisma/` | Písma DynaPuff a Onest s licencí |
 | `img/` | Obrázky, varianta `-700` je pro mobil |
 
 - **Ceny** měňte v `js/obchod.js`, na stránkách se přepíšou samy. Ceny přepravky, sedátka a podložky jsou zatím ukázkové.
 - **Texty** měňte přímo v souborech `.html`. Hlavička a patička jsou v každém souboru zvlášť, úpravu je potřeba udělat všude.
+
+## Účty a sleva za registraci
+
+Teď je to ukázka: nic se neodesílá, heslo se neukládá a účet zmizí po zavření záložky. Skutečné účty zapnete takto:
+
+1. Založte projekt na [supabase.com](https://supabase.com) v evropské oblasti (třeba Frankfurt).
+2. Založte widget na [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile), režim Managed, doménu webu, pre-clearance nechte vypnuté.
+3. V Supabase nastavte:
+   - **Authentication → Attack Protection:** zapněte CAPTCHA, vyberte Turnstile a vložte jeho tajný klíč. Bez toho ochrana proti robotům nic nechrání.
+   - **Authentication → Providers → Email:** potvrzení e-mailu zapnuté, heslo aspoň 10 znaků.
+   - **Authentication → URL Configuration:** Site URL je adresa webu, do Redirect URLs přidejte adresy `ucet.html` a `nove-heslo.html`.
+   - **Authentication → SMTP:** vlastní poštovní služba. Vestavěná posílá jen 2 e-maily za hodinu.
+   - **Authentication → Email Templates:** přeložte texty do češtiny. Do potvrzení registrace napište, že potvrzuje i zvolené novinky.
+   - **SQL Editor:** spusťte `ucty.sql`.
+4. Do `js/ucet.js` nahoru vložte adresu projektu, veřejný klíč (`sb_publishable_…`) a veřejný klíč Turnstile. **Tajné klíče do webu nikdy nedávejte.**
+5. Zařiďte, co slibují zásady ochrany osobních údajů: účty nepoužité 3 roky po upozornění mazat, data z měření e-mailů mazat po roce a doplnit dobu uložení záznamů o přihlášení.
+6. Vyzkoušejte registraci, potvrzení, přihlášení, nové heslo a smazání účtu.
+
+Výši slevy změníte v `js/obchod.js` (`sleva`) a v `obchodni-podminky.html`. Košík slevu jen ukazuje. Že má zákazník nárok a že ji ještě nevyužil, musí při objednávce ověřit server obchodu. Kdo už slevu využil, tomu ji pak web nesmí ukazovat.
+
+Okno se slevou se ukáže po 12 vteřinách nebo po posunutí stránky, jednou za 30 dní a jen nepřihlášeným.
 
 ## Měření návštěvnosti
 
