@@ -99,12 +99,13 @@ header{position:sticky;top:0;z-index:20}
 .uvod-text{display:grid;gap:22px;margin-top:24px}
 .uvod-text .uvodnik{margin:0}
 .uvod-obr{position:relative;z-index:1;overflow:hidden;background:var(--g);margin:-20vw 0 calc(var(--vlna)*-1);-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--vlna) + 1px) no-repeat,var(--d1) bottom/100% var(--vlna) no-repeat;mask:linear-gradient(#000 0 0) top/100% calc(100% - var(--vlna) + 1px) no-repeat,var(--d1) bottom/100% var(--vlna) no-repeat}
-.uvod-obr img{display:block;width:108%;max-width:none;height:auto;margin-left:-4%;filter:var(--ladeni);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
-@media(max-width:599px){.uvod-obr{margin-top:-12vw}.uvod-obr img{width:120%;margin-left:-10%;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}}
+.scena{position:relative;width:108%;margin-left:-4%;filter:var(--ladeni);-webkit-mask:linear-gradient(transparent,#000 34%);mask:linear-gradient(transparent,#000 34%)}
+@media(max-width:599px){.uvod-obr{margin-top:-12vw}.scena{width:120%;margin-left:-10%;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}}
+.scena img{display:block;width:100%}
 @media(min-width:1180px){
   .uvod{height:min(62.5vw,1040px);margin-bottom:calc(var(--vlna)*-1)}
   .uvod-obr{position:absolute;inset:0;margin:0}
-  .uvod-obr img{width:100%;height:100%;margin:0;object-fit:cover;object-position:50% 100%}
+  .scena{position:absolute;left:0;bottom:0;width:100%;margin:0}
   .uvod-text{max-width:min(37vw,482px)}
 }
 
@@ -358,6 +359,47 @@ textarea{min-height:130px;resize:vertical}
 .info ul:not(.obsah){list-style:disc;padding-left:1.2em;display:grid;gap:8px;margin-bottom:1em}
 .info li{max-width:62ch}
 @media(min-width:960px){.info{grid-template-columns:270px 1fr;gap:80px;align-items:start}.obsah{position:sticky;top:104px;display:grid}}
+
+/* ---------- animace ----------
+   Kdo má v systému omezený pohyb, uvidí stránky hned hotové (pravidlo prefers-reduced-motion níž). */
+/* úvod: výrobky dopadnou jeden po druhém, --k je pořadí. Vrstvy vkládá index.html jen při první návštěvě. */
+.scena .vrstva{position:absolute;inset:0 auto auto 0}
+.scena .pad{position:absolute;z-index:2;transform-origin:50% 100%}
+.hraj .vrstva:not(:first-child){animation:ukaz .16s calc(.72s + var(--k)*.17s) both}
+.hraj .pad{animation:pad .66s calc(.25s + var(--k)*.17s) both,zmiz .01s calc(.98s + var(--k)*.17s) forwards}
+.hraj .scena picture{position:relative;z-index:1;display:block;animation:ukaz .16s 1.62s both}
+@keyframes ukaz{from{opacity:0}}
+@keyframes zmiz{to{visibility:hidden}}
+@keyframes pad{0%{opacity:0;transform:translateY(-34vw) rotate(-7deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}18%{opacity:1}58%{transform:none;animation-timing-function:ease-out}72%{transform:scale(1.07,.86);animation-timing-function:ease-in-out}87%{transform:scale(.985,1.03)}100%{transform:none}}
+
+/* při posouvání: třídu .ceka a potom .prisel přidává web.js jen prvkům pod okrajem obrazovky */
+.pole-obr.ceka img,.pole-obr.ceka::before,.pole-obr.ceka::after,.vstup.ceka{opacity:0}
+.pole-obr.prisel::before{animation:vyrost .5s cubic-bezier(.3,1.4,.5,1) both}
+.pole-obr.prisel::after{animation:vyrost .4s .3s ease-out both}
+.pole-obr.prisel img{animation:dosedni .7s .1s both}
+.vstup.prisel{animation:priplav .5s calc(var(--i,0)*80ms) cubic-bezier(.2,.8,.3,1) both}
+@keyframes vyrost{from{opacity:0;transform:scale(.3)}}
+@keyframes dosedni{0%{opacity:0;transform:translateY(-32%) rotate(-6deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}25%{opacity:1}55%{transform:none;animation-timing-function:ease-out}70%{transform:scale(1.06,.88);animation-timing-function:ease-in-out}86%{transform:scale(.99,1.025)}100%{transform:none}}
+@keyframes priplav{from{opacity:0;transform:translateY(26px)}}
+@media print{.ceka,.ceka img{opacity:1!important}}
+
+/* kreslená zvířata: pár vteřin se pohnou, když na ně přijdete nebo najedete myší */
+.kocka path,.foto path,.foto circle{transform-box:fill-box}
+.kocka.zije>path:nth-of-type(-n+4){transform-box:view-box;transform-origin:284px 390px;animation:dych 2.2s ease-in-out 3}
+.kocka.zije>path:nth-of-type(5){transform-box:view-box;transform-origin:430px 268px;animation:ocas 2.2s ease-in-out 3}
+.foto svg.zije>path:nth-of-type(2),.foto svg.zije>path:nth-of-type(3){transform-box:view-box;transform-origin:230px 170px;animation:usi 1.1s .3s ease-in-out 2}
+.foto svg.zije circle[fill="#2b0d22"]{transform-origin:50% 50%;animation:mrk 1.5s .5s 3}
+@keyframes dych{50%{transform:scale(1.018,1.03)}}
+@keyframes ocas{30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
+@keyframes usi{25%{transform:rotate(-2.5deg)}60%{transform:rotate(2.5deg)}}
+@keyframes mrk{0%,8%,100%{transform:none}4%{transform:scaleY(.08)}}
+
+/* menu na mobilu, tlačítka, přechod výrobku z karty na jeho stránku */
+.js #menu.otevreno li{animation:priplav .34s cubic-bezier(.2,.8,.3,1) both}
+.js #menu.otevreno li:nth-child(2){animation-delay:35ms}.js #menu.otevreno li:nth-child(3){animation-delay:70ms}.js #menu.otevreno li:nth-child(4){animation-delay:105ms}.js #menu.otevreno li:nth-child(5){animation-delay:140ms}.js #menu.otevreno li:nth-child(6){animation-delay:175ms}.js #menu.otevreno li:nth-child(7){animation-delay:210ms}
+.tl:active{transform:scale(.96)}
+#det-img{view-transition-name:vyrobek}
+::view-transition-group(vyrobek){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,1.2,.4,1)}
 
 .leti{position:fixed;z-index:50;pointer-events:none;margin:0}
 .mackni{animation:mackni .42s cubic-bezier(.3,1.5,.5,1)}
